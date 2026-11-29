@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       - id: claude
-        uses: anthropics/claude-code-action@61a9c274fa7110a66dfafc1bbbced03833eb25fe # v1
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           allowed_bots: 'renovate[bot]'
@@ -34,7 +34,7 @@ jobs:
 
             This Renovate PR bumps a Helm chart, an image or a GitHub Action. Check whether the bump can break this cluster. Read CLAUDE.md first.
             - Read the diff (`gh pr diff`) and the release notes in the PR body (`gh pr view`).
-            - Helm chart: compare `helm show values` and `helm show crds` of the old and new version (`--repo <url> --version <v>`, or the `oci://` reference). Flag keys this repo sets in its values.yaml that were renamed, removed or changed type (Helm ignores unknown keys silently), changed defaults this repo relies on and CRD changes. Skip render errors and new required values: the `validate` workflow renders every chart with this repo's values and checks the output with kubeconform.
+            - Helm chart: compare `helm show values` and `helm show crds` of the old and new version (`--repo <url> --version <v>`, or the `oci://` reference). Flag keys this repo sets in its values.yaml that were renamed, removed or changed type (Helm ignores unknown keys silently), changed defaults this repo relies on and CRD changes. Skip render errors and new required values: the `check` workflow renders every chart with this repo's values and checks the output with kubeconform.
             - Image or action: look for breaking changes between the two versions in the release notes and the upgrade notes they link to.
             Post your findings with `gh pr comment ${{ github.event.pull_request.number }} --edit-last --create-if-none`, so the PR keeps one comment that each run updates.
             The comment is one summary: a one-line verdict, then each problem with a link to the lines of this repo it affects (https://github.com/${{ github.repository }}/blob/<HEAD sha>/<path>#L<from>-L<to>).

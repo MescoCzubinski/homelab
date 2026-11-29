@@ -62,9 +62,12 @@ Argo CD Image Updater watches GHCR and moves each app to the newest semver tag, 
 
 ## Renovate
 
-Renovate covers what the Image Updater doesn't, and opens pull requests instead of changing the cluster directly. It watches `tools/`, `infra/cloudflared` and chart versions in `infra/argocd/applications/`.
+Renovate covers what the Image Updater doesn't, and opens pull requests instead of changing the cluster directly. It watches `tools/`, `infra/cloudflared`, `cluster/`, chart versions in `infra/argocd/applications/` and actions and CLI tools in `.github/workflows/`.
 
-- **Major:** pull request any time
-- **Minor:** pull request only on the 1st of the month, so a package gets at most one a month
+- **Major:** pull request any time, merged by hand
+- **Minor:** pull request any time, merged by Renovate (rebase) once checks pass. On 0.x semver lets a minor break, so it's merged by hand like a major
 - **Patch:** pull request any time, separate from a pending minor, merged by Renovate (rebase) once checks pass
+- **CI:** actions and CLI tools (`<TOOL>_VERSION` and `<TOOL>_SHA256` in a workflow's `env`, under `# renovate: depName=<owner>/<repo>`) merged by Renovate, majors included
+- **k0s:** version in `cluster/k0sctl.yaml`, every bump merged by hand, then `k0sctl apply`. CI takes its Kubernetes version from this file, so the bump's PR checks the charts against the new version
+- **Merge window:** Renovate merges only between 1:00 and 5:59 Warsaw time, so Argo CD restarts pods at night. The Mend app checks the repo about every 4 hours, so a shorter window would often be skipped
 - **Release age:** a version must be at least 3 days old

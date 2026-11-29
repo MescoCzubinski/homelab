@@ -6,6 +6,7 @@
   "prHourlyLimit": 2,
   "dependencyDashboardApproval": false,
   "minimumReleaseAge": "3 days",
+  "automergeSchedule": ["* 1-5 * * *"],
   "separateMinorPatch": true,
   "rebaseWhen": "conflicted",
   "kubernetes": {
@@ -18,6 +19,26 @@
   "argocd": {
     "managerFilePatterns": ["/^infra/argocd/applications/.+\\.ya?ml$/"]
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "CLI tools in workflow env: <TOOL>_VERSION and <TOOL>_SHA256 under a \"# renovate: depName=<owner>/<repo>\" comment. The datasource finds the asset with the current SHA256 and puts the same asset's SHA256 from the new release",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.yaml$/"],
+      "matchStrings": [
+        "# renovate: depName=(?<depName>\\S+)\\s+\\w+_VERSION: (?<currentValue>\\S+)\\s+\\w+_SHA256: (?<currentDigest>[0-9a-f]{64})"
+      ],
+      "datasourceTemplate": "github-release-attachments",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "k0s version in k0sctl.yaml. CI reads the Kubernetes version from it",
+      "managerFilePatterns": ["/^cluster/k0sctl\\.yaml$/"],
+      "matchStrings": ["k0s:\\s+version: (?<currentValue>\\S+)"],
+      "depNameTemplate": "k0sproject/k0s",
+      "datasourceTemplate": "github-releases"
+    }
+  ],
   "packageRules": [
     {
       "description": "Group the beszel hub and agent images",
@@ -46,6 +67,12 @@
       "commitMessageTopic": "ci: action"
     },
     {
+      "description": "CLI tool bumps in workflows are CI changes (\"ci: kubeconform v0.7.1\")",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": [".github/workflows/**"],
+      "commitMessageTopic": "ci: {{{replace \"^.*/\" \"\" depName}}}"
+    },
+    {
       "description": "Commit name is the Application, not the chart (argo-cd)",
       "matchPackageNames": ["argo-cd"],
       "commitMessageTopic": "argocd"
@@ -67,15 +94,30 @@
       "commitMessageExtra": "{{{newVersion}}}"
     },
     {
-      "description": "Minor and digest bumps once a month, majors any time",
-      "matchUpdateTypes": ["minor", "digest"],
-      "schedule": ["* * 1 * *"]
-    },
-    {
-      "description": "Patch bumps merge themselves once checks pass (validate, claude-renovate). Rebase lands Renovate's own commit (\"traefik v42.0.1\") on main; a merge or squash via the API gets GitHub's message instead",
+      "description": "Patch bumps merge themselves once checks pass (check, claude-renovate). Rebase lands Renovate's own commit (\"traefik v42.0.1\") on main; a merge or squash via the API gets GitHub's message instead",
       "matchUpdateTypes": ["patch"],
       "automerge": true,
       "automergeStrategy": "rebase"
+    },
+    {
+      "description": "Minor bumps merge themselves like patches, except on 0.x, where semver lets a minor break (cnpg chart). Those and majors wait for a manual merge",
+      "matchUpdateTypes": ["minor"],
+      "matchCurrentVersion": "!/^v?0\\./",
+      "automerge": true,
+      "automergeStrategy": "rebase"
+    },
+    {
+      "description": "CI bumps (actions, CLI tools) merge themselves, majors and 0.x included: a bad one breaks only CI, and the bump's own PR runs check and gitleaks",
+      "matchFileNames": [".github/workflows/**"],
+      "matchUpdateTypes": ["major", "minor", "patch", "digest"],
+      "automerge": true,
+      "automergeStrategy": "rebase"
+    },
+    {
+      "description": "k0s: every bump is merged by hand, because Argo CD doesn't apply k0sctl.yaml (k0sctl apply after the merge). Tags look like v1.36.2+k0s.0",
+      "matchPackageNames": ["k0sproject/k0s"],
+      "versioning": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+k0s\\.(?<build>\\d+)$",
+      "automerge": false
     },
     {
       "description": "Samba tags look like smbd-only-a<alpine>-s<samba>-r<rev>; track the samba version",

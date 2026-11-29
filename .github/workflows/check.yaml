@@ -1,4 +1,4 @@
-name: validate
+name: check
 
 on:
   push:
@@ -7,20 +7,24 @@ permissions:
   contents: read
 
 jobs:
-  helm:
+  check:
     runs-on: ubuntu-latest
     env:
-      KUBERNETES_VERSION: 1.36.2
       KUBECONFORM_VERSION: v0.7.0
+      KUBECONFORM_SHA256: c31518ddd122663b3f3aa874cfe8178cb0988de944f29c74a0b9260920d115d3
       KYVERNO_VERSION: v1.19.2
       KYVERNO_SHA256: 357eaf1df8bc24ddd5a73979fadeaae6a032e8710f11af264229756e4956bf4a
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Read the Kubernetes version from cluster/k0sctl.yaml
+        run: echo "KUBERNETES_VERSION=$(yq -r .spec.k0s.version cluster/k0sctl.yaml | sed 's/^v//; s/+.*//')" >> "$GITHUB_ENV"
       - name: Install kubeconform
         run: |
-          curl -sSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar -xz kubeconform
+          curl -sSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" -o kubeconform.tar.gz
+          echo "$KUBECONFORM_SHA256  kubeconform.tar.gz" | sha256sum -c -
+          tar -xzf kubeconform.tar.gz kubeconform
           sudo mv kubeconform /usr/local/bin/
       - name: Install Kyverno CLI
         run: |

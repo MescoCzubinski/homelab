@@ -6,14 +6,14 @@ GitOps repo for a single-node k0s cluster on a Mac Mini (node `myserver.home`, L
 
 ## Commands
 
-No build. CI (`.github/workflows/validate.yaml`) renders every Helm-based Application and validates the output with kubeconform. It fails if `charts/app` differs from the chart published on GHCR under the same version. It also checks every workload (rendered and plain) against the Pod rules under [Security](#security) with the Kyverno CLI: policies and their exceptions in `.github/policies/pod-security.yaml`, requests and limits not checked. `.github/workflows/trivy.yaml` scans upstream images daily and lists every CRITICAL CVE that has a fix in one issue, `Vulnerability Dashboard`, closed when the list is empty (`apps/` images are skipped, their tags aren't in git). `.github/workflows/gitleaks.yaml` scans the git history on every push, `.gitleaks.toml` allows SealedSecret ciphertext. `.github/workflows/claude.yaml` answers `@claude` on PRs (Sonnet, may push obvious fixes), `.github/workflows/claude-review.yaml` reviews every push to a non-draft PR against `REVIEW.md` (Sonnet, comments only, skips Renovate and `.md`-only changes). `.github/workflows/claude-renovate.yaml` checks Renovate PRs for breaking changes and fails when one needs an edit or a manual step. To check locally:
+No build. CI (`.github/workflows/check.yaml`) renders every Helm-based Application and validates the output with kubeconform. It fails if `charts/app` differs from the chart published on GHCR under the same version. It also checks every workload (rendered and plain) against the Pod rules under [Security](#security) with the Kyverno CLI: policies and their exceptions in `.github/policies/pod-security.yaml`, requests and limits not checked. `.github/workflows/trivy.yaml` scans upstream images daily and lists every CRITICAL CVE that has a fix in one issue, `Vulnerability Dashboard`, closed when the list is empty (`apps/` images are skipped, their tags aren't in git). `.github/workflows/gitleaks.yaml` scans the git history on every push, `.gitleaks.toml` allows SealedSecret ciphertext. `.github/workflows/claude.yaml` answers `@claude` on PRs (Sonnet, may push obvious fixes), `.github/workflows/claude-review.yaml` reviews every push to a non-draft PR against `REVIEW.md` (Sonnet, comments only, skips Renovate and `.md`-only changes). `.github/workflows/claude-renovate.yaml` checks Renovate PRs for breaking changes and fails when one needs an edit or a manual step. To check locally:
 
 ```sh
 # charts/app with one app's values (repeat for atlas, homepage, meetly, oilfuel-analysis)
 helm lint charts/app -n atlas -f apps/atlas/values.yaml
 helm template atlas charts/app -n atlas -f apps/atlas/values.yaml
 
-# plain manifests (CI uses Kubernetes 1.36.2)
+# plain manifests (CI takes the Kubernetes version from k0s in cluster/k0sctl.yaml, now 1.36.2)
 kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version 1.36.2 -skip SealedSecret \
   -ignore-filename-pattern 'values.yaml' -ignore-filename-pattern 'k0sctl.yaml' tools infra cluster
 ```
@@ -31,11 +31,11 @@ create-secret.sh <namespace> ghcr-pull
 
 **Three tiers, each with its own shape:**
 
-| tier     | how it's deployed                                                                 | access                         | Pod Security labels                  |
-| -------- | --------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------ |
+| tier     | how it's deployed                                                                 | access                                               | Pod Security labels                  |
+| -------- | --------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------ |
 | `apps/`  | `values.yaml` for the shared `charts/app` chart, Application pins a chart version | `public` via Cloudflare tunnel, or none (no Ingress) | `enforce`/`warn`/`audit: restricted` |
-| `tools/` | upstream chart + `values.yaml` where one exists, else plain manifests             | VPN only                       | `warn`/`audit: restricted`           |
-| `infra/` | upstream chart or plain manifests                                                 | n/a                            | `warn`/`audit: baseline`             |
+| `tools/` | upstream chart + `values.yaml` where one exists, else plain manifests             | VPN only                                             | `warn`/`audit: restricted`           |
+| `infra/` | upstream chart or plain manifests                                                 | n/a                                                  | `warn`/`audit: baseline`             |
 
 The labels are set through the Application's `managedNamespaceMetadata`. Tools keep data in `hostPath` under `/home/server/<tool>/`, use `strategy: Recreate` and `revisionHistoryLimit: 3`.
 
@@ -48,7 +48,7 @@ The labels are set through the Application's `managedNamespaceMetadata`. Tools k
 **Updates.** Two separate paths, which must not overlap:
 
 - `apps/`: Argo CD Image Updater moves image tags to the newest `vX.Y.Z` on GHCR and writes them to the Application as `helm.parameters`, not to git. `tag: v0.0.1` in `values.yaml` is only a baseline, and Renovate is disabled for `apps/**`.
-- Everything else: Renovate PRs (majors any time, minors and action digests on the 1st of the month, patches any time and automerged by rebase once checks pass, 3-day minimum release age). `renovate.json` rewrites commit messages to follow the commit conventions below. If a new package's name doesn't match its directory/Application name, add a `commitMessageTopic` packageRule.
+- Everything else: Renovate PRs, opened any time, 3-day minimum release age. Patches, minors and every CI bump (actions, and CLI tools in a workflow's `env` under `# renovate: depName=<owner>/<repo>`) are automerged by rebase between 1:00 and 5:59 once checks pass. Majors, 0.x minors and every k0s bump (`cluster/k0sctl.yaml`, then `k0sctl apply`) are merged by hand. `renovate.json` rewrites commit messages to follow the commit conventions below. If a new package's name doesn't match its directory/Application name, add a `commitMessageTopic` packageRule.
 
 **Postgres.** `postgres: true` in an app's values creates a CNPG `Cluster` `<app>-pg` (credentials in the generated `<app>-pg-app` secret, used via `secretEnv`) and its NetworkPolicies. It also needs a static PV in `infra/cnpg/persistentvolumes.yaml` (`claimRef` `<app>/<app>-pg-1`, path `/home/server/postgres/<app>` created by hand on the host) and `sync-wave: "1"` on the Application. `duckdb.image` and `duckdb.port` add a Quack server `<app>-duckdb` on that port from the app's own server image (uid `1000`, reads `QUACK_PORT` and `QUACK_TOKEN`, data in `/data` on a PVC), `Recreate`, its own NetworkPolicies and the token from the SealedSecret `<app>-duckdb` (key `token`). It needs a static PV in `infra/duckdb/persistentvolumes.yaml` (`claimRef` `<app>/<app>-duckdb`, path `/home/server/duckdb/<app>`). Details: `.docs/database.md`.
 
