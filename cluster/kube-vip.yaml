@@ -7,7 +7,7 @@ spec:
   hostNetwork: true
   containers:
     - name: kube-vip
-      image: plndr/kube-vip:v1.3.1
+      image: plndr/kube-vip:v1.3.2
       args:
         - manager
       env:
