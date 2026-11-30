@@ -36,11 +36,11 @@ reviews:
         - Pod Security labels via managedNamespaceMetadata: apps `enforce: restricted`, tools `warn`/`audit: restricted`, infra `warn`/`audit: baseline`.
         - Every Application has its own `destination.namespace` with `CreateNamespace=true`.
         - New tool, like its peers: `networkpolicy.yaml` with `traefik-to-<tool>` and `gatus-to-<tool>`, a check in `tools/gatus/values.yaml`, an Application in `infra/argocd/applications/` with the resources finalizer, prune, selfHeal and `CreateNamespace=true`.
-        - Own apps via `charts/app` (`apps/<app>/values.yaml`), the Application pins a published chart version.
+        - Own apps via `charts/app` (`apps/<app>/values.yaml`), the Application pins a published chart version, the same one in every app's Application.
         - Upstream charts over hand-written manifests where possible, values in this repo (`$values`).
         - Reuse existing patterns instead of adding new ones.
     - path: "charts/app/**"
-      instructions: "Every change bumps the version in Chart.yaml and must work with the values of atlas, homepage, meetly and oilfuel-analysis."
+      instructions: "Every change bumps the version in Chart.yaml and must work with the values of atlas, homepage, meetly and oilfuel-analysis. A new chart version goes into every app's Application in the same PR, not into one app."
     - path: ".docs/**"
       instructions: "README, .docs and TODO must match the code changes in the PR."
   tools:

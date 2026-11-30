@@ -70,7 +70,7 @@ A new tool comes with all of these:
 - Renovate coverage (an image under `tools/` is picked up automatically, a chart in its Application too)
 - the docs listed under [Docs](#docs)
 
-A `charts/app` change bumps `Chart.yaml` `version` and must render with the values of atlas, homepage, meetly and oilfuel-analysis.
+A `charts/app` change bumps `Chart.yaml` `version` and must render with the values of atlas, homepage, meetly and oilfuel-analysis. Every app's Application pins the same `charts/app` version, so a new version goes into all of them in the same change, not into one app.
 
 `.coderabbit.yaml` and `REVIEW.md` (Claude Code Review) hold the same review rules. A change to one goes into the other in the same commit.
 
