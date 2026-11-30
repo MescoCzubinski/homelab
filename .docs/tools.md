@@ -17,3 +17,15 @@ Pods run non-root, and each data directory must be owned by the pod's uid on the
 - **Stirling PDF:** PDF tools at `stirling.czubinski.dev`, data in `/home/server/stirling/config`
 - **Syncthing:** file sync at `syncthing.czubinski.dev` and `:22000`, data in `/home/server/syncthing/{config,data}`
 - **Samba:** network share `Shared` at `\\192.168.0.1\Shared` (`:445`), data in `/home/server/samba/Shared`
+
+## Images
+
+Docker Hub wherever the project publishes there. Renovate reads release dates only from Docker Hub, so an update from any other registry never passes `minimumReleaseAge` and stays pending in the Dependency Dashboard.
+
+- **Basic Memory:** `ghcr.io/basicmachines-co/basic-memory`
+- **Beszel:** `henrygd/beszel`, agent `henrygd/beszel-agent`
+- **ConvertX:** `c4illin/convertx`
+- **Gatus:** `twinproduction/gatus`
+- **Samba:** `ghcr.io/servercontainers/samba`
+- **Stirling PDF:** `stirlingtools/stirling-pdf`
+- **Syncthing:** `syncthing/syncthing`

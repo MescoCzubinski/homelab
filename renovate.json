@@ -37,6 +37,14 @@
       "matchStrings": ["k0s:\\s+version: (?<currentValue>\\S+)"],
       "depNameTemplate": "k0sproject/k0s",
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "basic-memory is only on GHCR, where Renovate gets no release dates, so minimumReleaseAge never passes. Its GitHub releases (v1.0.0) match the image tags (1.0.0) and have dates",
+      "managerFilePatterns": ["/^tools/basic-memory/deployment\\.yaml$/"],
+      "matchStrings": ["image: ghcr\\.io/(?<depName>basicmachines-co/basic-memory):(?<currentValue>\\S+)"],
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
     }
   ],
   "packageRules": [
@@ -44,6 +52,12 @@
       "description": "Group the beszel hub and agent images",
       "matchPackageNames": ["henrygd/beszel", "henrygd/beszel-agent"],
       "groupName": "beszel"
+    },
+    {
+      "description": "basic-memory is updated by its regex manager (GitHub release dates), not the kubernetes manager",
+      "matchManagers": ["kubernetes"],
+      "matchPackageNames": ["ghcr.io/basicmachines-co/basic-memory"],
+      "enabled": false
     },
     {
       "description": "Image tags in apps/ are owned by Argo CD Image Updater",
@@ -120,9 +134,14 @@
       "automerge": false
     },
     {
-      "description": "Samba tags look like smbd-only-a<alpine>-s<samba>-r<rev>; track the samba version",
+      "description": "Samba tags look like smbd-only-a<alpine>-s<samba>-r<rev>; compare the samba version first, then the alpine minor and patch, so an alpine-only rebuild is an update. The alpine major (always 3) and the revision (one per alpine and samba pair) stay out",
       "matchPackageNames": ["ghcr.io/servercontainers/samba"],
-      "versioning": "regex:^smbd-only-a\\d+\\.\\d+\\.\\d+-s(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-r(?<build>\\d+)$"
+      "versioning": "regex:^smbd-only-a\\d+\\.(?<build>\\d+)\\.(?<revision>\\d+)-s(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-r\\d+$"
+    },
+    {
+      "description": "Samba is only on GHCR (Docker Hub gets only some tags, no GitHub releases), where Renovate gets no release dates. Without this, minimumReleaseAge never passes and every update stays pending",
+      "matchPackageNames": ["ghcr.io/servercontainers/samba"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
       "description": "Samba: show the samba version in the commit message",
