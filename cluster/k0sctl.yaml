@@ -11,6 +11,7 @@ spec:
         address: 192.168.0.1
         user: server
         port: 22
+      privateAddress: 192.168.1.100
       files:
         - name: kube-vip
           src: kube-vip.yaml
