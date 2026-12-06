@@ -14,12 +14,18 @@ spec:
   applicationRefs:
     - namePattern: homepage
       images:
-        - alias: homepage
+        - alias: frontend
           imageName: ghcr.io/mescoczubinski/homepage
           manifestTargets:
             helm:
               name: "components[0].image.repository"
               tag: "components[0].image.tag"
+        - alias: backend
+          imageName: ghcr.io/mescoczubinski/homepage-api
+          manifestTargets:
+            helm:
+              name: "components[1].image.repository"
+              tag: "components[1].image.tag"
 ---
 apiVersion: argocd-image-updater.argoproj.io/v1alpha1
 kind: ImageUpdater
