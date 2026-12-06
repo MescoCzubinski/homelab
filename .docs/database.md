@@ -2,7 +2,7 @@
 
 ## Overview
 
-Every app that needs a database gets its own, in its own namespace, switched on in the app's `values.yaml`: `postgres: true` for PostgreSQL ([Postgres](#postgres)), `duckdb.image` for DuckDB ([DuckDB](#duckdb)). Nothing is shared between apps.
+Every app that needs a database gets its own, in its own namespace, switched on in the app's `values.yaml`: `postgres: true` for PostgreSQL ([Postgres](#postgres)), `duckdb.image` for DuckDB ([DuckDB](#duckdb)), `lake: true` on a component or job for a DuckLake warehouse ([DuckLake](#ducklake)). Nothing is shared between apps.
 
 - **Created by:** `charts/app`, from the app's `values.yaml`
 - **Resources:** none on the database pods, and the chart sets no defaults. The app's own components and jobs have theirs in `values.yaml`
@@ -11,10 +11,10 @@ Every app that needs a database gets its own, in its own namespace, switched on 
 
 One static `local` PersistentVolume per app and database on the host, 10 Gi, `Retain`, so the data survives restarts, redeploys and removing the app:
 
-- **Path:** `/home/server/<postgres|duckdb>/<app>`, created by hand before the first sync
+- **Path:** `/home/server/<postgres|duckdb|lake>/<app>`, created by hand before the first sync
 - **Reserved for one app:** `claimRef` names the only claim allowed to use the PV
 - **Tied to the node:** the data is a folder on this server's disk, so `nodeAffinity` pins the PV to the node `myserver.home` (`kubernetes.io/hostname`)
-- **StorageClass:** `local-postgres` or `local-duckdb` links the database's PVC to these PVs. They have no provisioner, so Kubernetes never creates volumes itself and only uses the PVs defined by hand
+- **StorageClass:** `local-postgres`, `local-duckdb` or `local-lake` links the database's PVC to these PVs. They have no provisioner, so Kubernetes never creates volumes itself and only uses the PVs defined by hand
 
 ## Access
 
@@ -49,3 +49,13 @@ An app that needs an analytics warehouse gets its own DuckDB file, served over Q
 - **Token:** the SealedSecret `<app>-duckdb`, key `token`. The server reads it as `QUACK_TOKEN`, the app's clients through `secretEnv`, e.g. `QUACK_TOKEN: <app>-duckdb/token`
 - **Storage:** the file lives in `/data`, on the PVC `<app>-duckdb`. PVs in `infra/duckdb/` (`duckdb` Application), `claimRef` `<app>/<app>-duckdb`, StorageClass `local-duckdb`, directory owned by uid `1000`, the image's user
 - **Access:** `<app>-to-<app>-duckdb` lets in only the app's own pods, on `duckdb.port`
+
+## DuckLake
+
+An app that needs an analytics warehouse without a server gets a DuckLake: its catalog is a schema in the app's own Postgres, its data Parquet files on a volume. Each client runs DuckDB in its own process and attaches the lake.
+
+- **Volume:** `lake: true` on a component or job mounts the PVC `<app>-lake` at `/lake`. Only the workloads that read or write the lake get it
+- **Catalog:** the app's Postgres, so the app needs `postgres: true`. The client reads the URI from `<app>-pg-app/uri` through `secretEnv`, e.g. `DESTINATION__DUCKLAKE__CREDENTIALS__CATALOG` for dlt, set in the app's `values.yaml`
+- **Image:** the app's own. It has the `ducklake` and `postgres` extensions installed at build time, because DuckDB would download them into the read-only home directory on the first `ATTACH`
+- **Storage:** PVs in `infra/lake/` (`lake` Application), `claimRef` `<app>/<app>-lake`, StorageClass `local-lake`, directory owned by uid `1000`, the app's user
+- **Access:** no NetworkPolicies of its own. The catalog goes through `<app>-to-<app>` on `5432`, the files are a volume

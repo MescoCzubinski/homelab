@@ -32,6 +32,7 @@
           "secretEnv": { "$ref": "#/definitions/secretEnv" },
           "runAsUser": { "type": "integer" },
           "writablePaths": { "$ref": "#/definitions/writablePaths" },
+          "lake": { "type": "boolean" },
           "securityContext": { "type": "object" },
           "resources": { "type": "object" }
         }
@@ -61,6 +62,7 @@
           "secretEnv": { "$ref": "#/definitions/secretEnv" },
           "runAsUser": { "type": "integer" },
           "writablePaths": { "$ref": "#/definitions/writablePaths" },
+          "lake": { "type": "boolean" },
           "securityContext": { "type": "object" },
           "resources": { "type": "object" }
         }

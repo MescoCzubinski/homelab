@@ -35,6 +35,7 @@
 - [x] CI security — daily Trivy CVE scan with a dashboard issue, Gitleaks on every push, push protection
 - [x] Pod policies in CI — Kyverno CLI checks every workload, exceptions with reasons
 - [x] DuckDB per app — Quack server from the app's image, static PV, like Postgres
+- [x] DuckLake per app — catalog in the app's Postgres, Parquet on a static PV, no server
 - [x] API via VIP — kube-vip static pod, etcd stays on node IP
 - [ ] Terraform — OpenTofu state and CI
 - [ ] Cloudflare config in repo — DNS and tunnels (OpenTofu)

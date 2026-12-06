@@ -64,6 +64,10 @@ containers:
       - name: data
         mountPath: /data
       {{- end }}
+      {{- if .lake }}
+      - name: lake
+        mountPath: /lake
+      {{- end }}
       {{- range $i, $path := .writablePaths }}
       - name: writable-{{ $i }}
         mountPath: {{ $path }}
@@ -75,6 +79,11 @@ volumes:
   - name: data
     persistentVolumeClaim:
       claimName: {{ .name }}
+  {{- end }}
+  {{- if .lake }}
+  - name: lake
+    persistentVolumeClaim:
+      claimName: {{ include "app.lakeName" $root }}
   {{- end }}
   {{- range $i, $path := .writablePaths }}
   - name: writable-{{ $i }}

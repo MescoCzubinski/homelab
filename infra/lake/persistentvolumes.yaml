@@ -1,19 +1,19 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: duckdb-oilfuel-analysis
+  name: lake-oilfuel-analysis
 spec:
   capacity:
     storage: 10Gi
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: local-duckdb
+  storageClassName: local-lake
   claimRef:
     namespace: oilfuel-analysis
-    name: oilfuel-analysis-duckdb
+    name: oilfuel-analysis-lake
   local:
-    path: /home/server/duckdb/oilfuel-analysis
+    path: /home/server/lake/oilfuel-analysis
   nodeAffinity:
     required:
       nodeSelectorTerms:

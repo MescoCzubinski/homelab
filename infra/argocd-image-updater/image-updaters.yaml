@@ -113,9 +113,3 @@ spec:
             helm:
               name: "image.repository"
               tag: "image.tag"
-        - alias: duckdb
-          imageName: ghcr.io/mescoczubinski/bisystemsoilfuelanalysis-duckdb
-          manifestTargets:
-            helm:
-              name: "duckdb.image.repository"
-              tag: "duckdb.image.tag"
