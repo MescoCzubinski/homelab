@@ -11,7 +11,7 @@ Single-node Kubernetes homelab on a Mac Mini, run with k0s and managed by Argo C
 - **GitOps:** Argo CD ([argocd.md](.docs/argocd.md))
 - **Ingress:** Traefik, config in `infra/traefik/values.yaml`
 - **Public access:** Cloudflare Tunnel (`cloudflared`)
-- **Database:** CloudNativePG, DuckDB ([database.md](.docs/database.md))
+- **Database:** CloudNativePG, DuckDB, DuckLake ([database.md](.docs/database.md))
 - **Secrets:** Sealed Secrets
 - **Updates:** Renovate and Argo CD Image Updater ([argocd.md](.docs/argocd.md))
 
@@ -34,6 +34,7 @@ infra/
   cloudflared/           Cloudflare Tunnel
   cnpg/                  CloudNativePG, database storage
   duckdb/                DuckDB storage
+  lake/                  DuckLake storage
   sealed-secrets/        Sealed Secrets
   traefik/               Traefik, middlewares
 scripts/                 helper scripts, on PATH through flake.nix
