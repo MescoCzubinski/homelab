@@ -2,7 +2,7 @@ host: czubinski.dev
 access: public
 
 components:
-  - name: homepage
+  - name: homepage-frontend
     runAsUser: 1000
     image:
       repository: ghcr.io/mescoczubinski/homepage
@@ -19,3 +19,20 @@ components:
       limits:
         cpu: 200m
         memory: 64Mi
+  - name: homepage-backend
+    runAsUser: 1000
+    image:
+      repository: ghcr.io/mescoczubinski/homepage-api
+      tag: v0.0.1
+    port: 8080
+    paths:
+      - /api
+    probe:
+      path: /api/health
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi

@@ -56,9 +56,17 @@ config:
         failure-threshold: 2
         send-on-resolved: true
   endpoints:
-    - name: Homepage
+    - name: Homepage frontend
       group: apps
       url: "https://czubinski.dev/"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
+    - name: Homepage backend
+      group: apps
+      url: "https://czubinski.dev/api/health"
       interval: 1m
       conditions:
         - "[STATUS] == 200"
