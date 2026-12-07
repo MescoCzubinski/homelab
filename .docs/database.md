@@ -56,6 +56,6 @@ An app that needs an analytics warehouse without a server gets a DuckLake: its c
 
 - **Volume:** `lake: true` on a component or job mounts the PVC `<app>-lake` at `/lake`. Only the workloads that read or write the lake get it
 - **Catalog:** the app's Postgres, so the app needs `postgres: true`. The client reads the URI from `<app>-pg-app/uri` through `secretEnv`, e.g. `DESTINATION__DUCKLAKE__CREDENTIALS__CATALOG` for dlt, set in the app's `values.yaml`
-- **Image:** the app's own. It has the `ducklake` and `postgres` extensions installed at build time, because DuckDB would download them into the read-only home directory on the first `ATTACH`
+- **Image:** the app's own. It has the `ducklake` and `postgres` extensions installed at build time, because DuckDB would download them into the read-only home directory on the first `ATTACH`. It also ships the `duckdb` CLI and `/app/lake.sql`, which attaches the lake read-only through the libpq variables `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` (from `<app>-pg-app` in the app's `values.yaml`), for `scripts/lake.sh`
 - **Storage:** PVs in `infra/lake/` (`lake` Application), `claimRef` `<app>/<app>-lake`, StorageClass `local-lake`, directory owned by uid `1000`, the app's user
 - **Access:** no NetworkPolicies of its own. The catalog goes through `<app>-to-<app>` on `5432`, the files are a volume

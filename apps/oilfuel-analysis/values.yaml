@@ -48,6 +48,11 @@ components:
       DB_URL: oilfuel-analysis-pg-app/uri
       DESTINATION__DUCKLAKE__CREDENTIALS__CATALOG: oilfuel-analysis-pg-app/uri
       EIA_API_KEY: oilfuel-analysis-eia
+      PGHOST: oilfuel-analysis-pg-app/host
+      PGPORT: oilfuel-analysis-pg-app/port
+      PGDATABASE: oilfuel-analysis-pg-app/dbname
+      PGUSER: oilfuel-analysis-pg-app/username
+      PGPASSWORD: oilfuel-analysis-pg-app/password
     lake: true
     resources:
       requests:

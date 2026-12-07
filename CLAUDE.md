@@ -25,6 +25,20 @@ create-secret.sh <namespace> <name> [key] [value]
 create-secret.sh <namespace> ghcr-pull
 ```
 
+Query an app's Postgres with `scripts/psql.sh`: it runs `psql` as `postgres` in the CNPG primary through `kubectl exec`, on the database `<app>`. No secret is read. Leave out `sql` for an interactive shell, or pipe a file.
+
+```sh
+psql.sh <app> [sql]
+psql.sh <app> < query.sql
+```
+
+Query an app's DuckLake with `scripts/lake.sh`. It runs the image's `duckdb` CLI through `kubectl exec` in the running pod that mounts `<app>-lake` and reads the image's `/app/lake.sql`, which attaches the lake `READ_ONLY` through the libpq variables `PG*`, set from `<app>-pg-app` in the app's `values.yaml`. The credentials stay in the pod. Leave out `sql` for an interactive shell, or pipe a file.
+
+```sh
+lake.sh <app> [sql]
+lake.sh <app> < query.sql
+```
+
 ## Architecture
 
 **App of apps.** The `argocd` Application (`infra/argocd/applications/argocd.yaml`) deploys Argo CD itself, the files in `infra/argocd/` and one child Application per file in `infra/argocd/applications/`. A Helm-based Application has up to three sources: the chart (upstream, or `charts/app` from GHCR) with `valueFiles: $values/...`, this repo as `ref: values`, and this repo again with `path` + `directory.include` for extra manifests (sealed secrets, NetworkPolicies, ingresses). A plain-manifest Application has a single `source.path`.
@@ -50,7 +64,7 @@ The labels are set through the Application's `managedNamespaceMetadata`. Tools k
 - `apps/`: Argo CD Image Updater moves image tags to the newest `vX.Y.Z` on GHCR and writes them to the Application as `helm.parameters`, not to git. `tag: v0.0.1` in `values.yaml` is only a baseline, and Renovate is disabled for `apps/**`.
 - Everything else: Renovate PRs, opened any time, 3-day minimum release age. Patches, minors and every CI bump (actions, and CLI tools in a workflow's `env` under `# renovate: depName=<owner>/<repo>`) are automerged by rebase between 1:00 and 5:59 once checks pass. Majors, 0.x minors and every k0s bump (`cluster/k0sctl.yaml`, then `k0sctl apply`) are merged by hand. `renovate.json` rewrites commit messages to follow the commit conventions below. If a new package's name doesn't match its directory/Application name, add a `commitMessageTopic` packageRule.
 
-**Postgres.** `postgres: true` in an app's values creates a CNPG `Cluster` `<app>-pg` (credentials in the generated `<app>-pg-app` secret, used via `secretEnv`) and its NetworkPolicies. It also needs a static PV in `infra/cnpg/persistentvolumes.yaml` (`claimRef` `<app>/<app>-pg-1`, path `/home/server/postgres/<app>` created by hand on the host) and `sync-wave: "1"` on the Application. `duckdb.image` and `duckdb.port` add a Quack server `<app>-duckdb` on that port from the app's own server image (uid `1000`, reads `QUACK_PORT` and `QUACK_TOKEN`, data in `/data` on a PVC), `Recreate`, its own NetworkPolicies and the token from the SealedSecret `<app>-duckdb` (key `token`). It needs a static PV in `infra/duckdb/persistentvolumes.yaml` (`claimRef` `<app>/<app>-duckdb`, path `/home/server/duckdb/<app>`). `lake: true` on a component or job mounts the PVC `<app>-lake` at `/lake` for a DuckLake warehouse (catalog in the app's Postgres, no server; the image must ship the `ducklake` and `postgres` extensions). It needs a static PV in `infra/lake/persistentvolumes.yaml` (`claimRef` `<app>/<app>-lake`, path `/home/server/lake/<app>` owned by uid `1000`). Details: `.docs/database.md`.
+**Postgres.** `postgres: true` in an app's values creates a CNPG `Cluster` `<app>-pg` (credentials in the generated `<app>-pg-app` secret, used via `secretEnv`) and its NetworkPolicies. It also needs a static PV in `infra/cnpg/persistentvolumes.yaml` (`claimRef` `<app>/<app>-pg-1`, path `/home/server/postgres/<app>` created by hand on the host) and `sync-wave: "1"` on the Application. `duckdb.image` and `duckdb.port` add a Quack server `<app>-duckdb` on that port from the app's own server image (uid `1000`, reads `QUACK_PORT` and `QUACK_TOKEN`, data in `/data` on a PVC), `Recreate`, its own NetworkPolicies and the token from the SealedSecret `<app>-duckdb` (key `token`). It needs a static PV in `infra/duckdb/persistentvolumes.yaml` (`claimRef` `<app>/<app>-duckdb`, path `/home/server/duckdb/<app>`). `lake: true` on a component or job mounts the PVC `<app>-lake` at `/lake` for a DuckLake warehouse (catalog in the app's Postgres, no server; the image must ship the `ducklake` and `postgres` extensions, plus the `duckdb` CLI and `/app/lake.sql` for `lake.sh`). It needs a static PV in `infra/lake/persistentvolumes.yaml` (`claimRef` `<app>/<app>-lake`, path `/home/server/lake/<app>` owned by uid `1000`). Details: `.docs/database.md`.
 
 **Sync waves.** SealedSecrets `-1`, default `0` (operators such as `cnpg`), Applications with `postgres: true` `1`.
 
