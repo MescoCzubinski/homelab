@@ -33,7 +33,7 @@ create-secret.sh <namespace> ghcr-pull
 
 | tier     | how it's deployed                                                                 | access                                               | Pod Security labels                  |
 | -------- | --------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------ |
-| `apps/`  | `values.yaml` for the shared `charts/app` chart, Application pins a chart version | `public` via Cloudflare tunnel, or none (no Ingress) | `enforce`/`warn`/`audit: restricted` |
+| `apps/`  | `values.yaml` for the shared `charts/app` chart, Application pins a chart version | `public` via Cloudflare tunnel, `vpn`, or none (no Ingress) | `enforce`/`warn`/`audit: restricted` |
 | `tools/` | upstream chart + `values.yaml` where one exists, else plain manifests             | VPN only                                             | `warn`/`audit: restricted`           |
 | `infra/` | upstream chart or plain manifests                                                 | n/a                                                  | `warn`/`audit: baseline`             |
 
