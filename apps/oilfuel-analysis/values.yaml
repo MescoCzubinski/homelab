@@ -1,3 +1,4 @@
+access: vpn
 postgres: true
 
 image:
@@ -46,6 +47,12 @@ components:
     secretEnv:
       DB_URL: oilfuel-analysis-pg-app/uri
       DESTINATION__DUCKLAKE__CREDENTIALS__CATALOG: oilfuel-analysis-pg-app/uri
+      EIA_API_KEY: oilfuel-analysis-eia
+      PGHOST: oilfuel-analysis-pg-app/host
+      PGPORT: oilfuel-analysis-pg-app/port
+      PGDATABASE: oilfuel-analysis-pg-app/dbname
+      PGUSER: oilfuel-analysis-pg-app/username
+      PGPASSWORD: oilfuel-analysis-pg-app/password
     lake: true
     resources:
       requests:
@@ -54,6 +61,33 @@ components:
       limits:
         cpu: "1"
         memory: 2Gi
+  - name: oilfuel-analysis-dagster-webserver
+    runAsUser: 1000
+    command:
+      - dagster-webserver
+      - -h
+      - 0.0.0.0
+      - -p
+      - "3000"
+      - -m
+      - services.dagster_server
+    port: 3000
+    paths:
+      - /
+    probe:
+      path: /server_info
+    env:
+      - name: PYTHONPATH
+        value: /app/src
+    secretEnv:
+      DB_URL: oilfuel-analysis-pg-app/uri
+    resources:
+      requests:
+        cpu: 50m
+        memory: 384Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
   - name: oilfuel-analysis-ais
     runAsUser: 1000
     command:
