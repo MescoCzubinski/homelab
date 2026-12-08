@@ -25,7 +25,7 @@ Report at most five Nits per review.
 Security: flag anything that grows the attack surface or blast radius.
 
 - Ingress names its entrypoint. HTTP VPN-only: entrypoint `websecure`, middleware `default-http-vpn-only@kubernetescrd`. TCP: the entrypoint configured in `infra/traefik/values.yaml`, middleware `tcp-vpn-only` from `default`. `public` only for public apps.
-- Pods: runAsNonRoot, no privilege escalation, drop ALL, seccomp RuntimeDefault, read-only root fs where possible, no ServiceAccount token unless the pod has its own ServiceAccount. Requests and limits on every component and job of an app in `apps/`, set in `apps/<app>/values.yaml`. None on infra, tools or the database servers (Postgres, DuckDB).
+- Pods: runAsNonRoot, no privilege escalation, drop ALL, seccomp RuntimeDefault, read-only root fs where possible, no ServiceAccount token unless the pod has its own ServiceAccount. Requests and limits on every component and job of an app in `apps/`, set in `apps/<app>/values.yaml`. None on infra, tools or the database.
 - hostNetwork, hostPID, hostIPC, hostPath outside `/home/server/`, hostPort, privileged or extra capabilities need a reason, as a PolicyException in `.github/policies/pod-security.yaml`.
 - Secrets only as SealedSecrets, never in values.yaml, env or plain Secrets.
 - Images and charts pinned, never `latest`.
@@ -43,7 +43,7 @@ Consistency: same kind of component, same shape.
 
 ### `charts/app/`
 
-Every change bumps the version in `Chart.yaml` and must work with the values of atlas, homepage, meetly and oilfuel-analysis. A new chart version goes into every app's Application in the same PR, not into one app.
+Every change bumps the version in `Chart.yaml` and must work with the values of every app in `apps/`. A new chart version goes into every app's Application in the same PR, not into one app.
 
 ### `.docs/`
 

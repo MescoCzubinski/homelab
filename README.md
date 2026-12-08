@@ -11,7 +11,7 @@ Single-node Kubernetes homelab on a Mac Mini, run with k0s and managed by Argo C
 - **GitOps:** Argo CD ([argocd.md](.docs/argocd.md))
 - **Ingress:** Traefik, config in `infra/traefik/values.yaml`
 - **Public access:** Cloudflare Tunnel (`cloudflared`)
-- **Database:** CloudNativePG, DuckDB, DuckLake ([database.md](.docs/database.md))
+- **Database:** CloudNativePG, DuckLake ([database.md](.docs/database.md))
 - **Secrets:** Sealed Secrets
 - **Updates:** Renovate and Argo CD Image Updater ([argocd.md](.docs/argocd.md))
 
@@ -20,32 +20,15 @@ Single-node Kubernetes homelab on a Mac Mini, run with k0s and managed by Argo C
 ```
 .docs/                   docs and diagrams
 .github/                 CI workflows
-apps/                    own apps
-  atlas/
-  homepage/
-  meetly/
-  oilfuel-analysis/
+apps/<app>/              own apps
 charts/
   app/                   Helm chart for apps
 cluster/                 k0s config, static pods
 infra/
-  argocd/                Argo CD, Applications
-  argocd-image-updater/  Image Updater
-  cloudflared/           Cloudflare Tunnel
-  cnpg/                  CloudNativePG, database storage
-  duckdb/                DuckDB storage
-  lake/                  DuckLake storage
-  sealed-secrets/        Sealed Secrets
-  traefik/               Traefik, middlewares
+  argocd/                Argo CD, one Application per file in applications/
+  <component>/           cluster services: ingress, tunnel, operators, storage
 scripts/                 helper scripts, on PATH through flake.nix
-tools/                   private tools
-  basic-memory/
-  beszel/
-  convertx/
-  gatus/
-  samba/
-  stirling/
-  syncthing/
+tools/<tool>/            private tools
 ```
 
 Each own app in `apps/` is a `values.yaml` for the shared `charts/app` Helm chart, plus `sealed-secret.yaml` if needed. Apps pin a chart version, published to GHCR when a `vX.Y.Z` tag matching `charts/app/Chart.yaml` is pushed.
