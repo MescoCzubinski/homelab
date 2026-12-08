@@ -9,7 +9,7 @@ GitOps repo for a single-node k0s cluster on a Mac Mini (node `myserver.home`, L
 No build. CI (`.github/workflows/check.yaml`) renders every Helm-based Application and validates the output with kubeconform. It fails if `charts/app` differs from the chart published on GHCR under the same version. It also checks every workload (rendered and plain) against the Pod rules under [Security](#security) with the Kyverno CLI: policies and their exceptions in `.github/policies/pod-security.yaml`, requests and limits not checked. `.github/workflows/trivy.yaml` scans upstream images daily and lists every CRITICAL CVE that has a fix in one issue, `Vulnerability Dashboard`, closed when the list is empty (`apps/` images are skipped, their tags aren't in git). `.github/workflows/gitleaks.yaml` scans the git history on every push, `.gitleaks.toml` allows SealedSecret ciphertext. `.github/workflows/claude.yaml` answers `@claude` on PRs (Sonnet, may push obvious fixes), `.github/workflows/claude-review.yaml` reviews every push to a non-draft PR against `REVIEW.md` (Sonnet, comments only, skips Renovate and `.md`-only changes). `.github/workflows/claude-renovate.yaml` checks Renovate PRs for breaking changes and fails when one needs an edit or a manual step. To check locally:
 
 ```sh
-# charts/app with one app's values (repeat for atlas, homepage, meetly, oilfuel-analysis)
+# charts/app with one app's values (repeat for every app in `apps/`)
 helm lint charts/app -n atlas -f apps/atlas/values.yaml
 helm template atlas charts/app -n atlas -f apps/atlas/values.yaml
 
@@ -32,7 +32,7 @@ psql.sh <app> [sql]
 psql.sh <app> < query.sql
 ```
 
-Query an app's DuckLake with `scripts/lake.sh`. It runs the image's `duckdb` CLI through `kubectl exec` in the running pod that mounts `<app>-lake` and reads the image's `/app/lake.sql`, which attaches the lake `READ_ONLY` through the libpq variables `PG*`, set from `<app>-pg-app` in the app's `values.yaml`. The credentials stay in the pod. Leave out `sql` for an interactive shell, or pipe a file.
+Query an app's DuckLake with `scripts/lake.sh`. It runs the image's `duckdb` CLI through `kubectl exec` in the running pod that mounts `<app>-lake` and reads the image's `/app/lake.sql`, which attaches the lake `READ_ONLY` through the libpq variables `PG*`, which `lake: true` sets from `<app>-pg-app`. The credentials stay in the pod. Leave out `sql` for an interactive shell, or pipe a file.
 
 ```sh
 lake.sh <app> [sql]
@@ -64,7 +64,7 @@ The labels are set through the Application's `managedNamespaceMetadata`. Tools k
 - `apps/`: Argo CD Image Updater moves image tags to the newest `vX.Y.Z` on GHCR and writes them to the Application as `helm.parameters`, not to git. `tag: v0.0.1` in `values.yaml` is only a baseline, and Renovate is disabled for `apps/**`.
 - Everything else: Renovate PRs, opened any time, 3-day minimum release age. Patches, minors and every CI bump (actions, and CLI tools in a workflow's `env` under `# renovate: depName=<owner>/<repo>`) are automerged by rebase between 1:00 and 5:59 once checks pass. Majors, 0.x minors and every k0s bump (`cluster/k0sctl.yaml`, then `k0sctl apply`) are merged by hand. `renovate.json` rewrites commit messages to follow the commit conventions below. If a new package's name doesn't match its directory/Application name, add a `commitMessageTopic` packageRule.
 
-**Postgres.** `postgres: true` in an app's values creates a CNPG `Cluster` `<app>-pg` (credentials in the generated `<app>-pg-app` secret, used via `secretEnv`) and its NetworkPolicies. It also needs a static PV in `infra/cnpg/persistentvolumes.yaml` (`claimRef` `<app>/<app>-pg-1`, path `/home/server/postgres/<app>` created by hand on the host) and `sync-wave: "1"` on the Application. `duckdb.image` and `duckdb.port` add a Quack server `<app>-duckdb` on that port from the app's own server image (uid `1000`, reads `QUACK_PORT` and `QUACK_TOKEN`, data in `/data` on a PVC), `Recreate`, its own NetworkPolicies and the token from the SealedSecret `<app>-duckdb` (key `token`). It needs a static PV in `infra/duckdb/persistentvolumes.yaml` (`claimRef` `<app>/<app>-duckdb`, path `/home/server/duckdb/<app>`). `lake: true` on a component or job mounts the PVC `<app>-lake` at `/lake` for a DuckLake warehouse (catalog in the app's Postgres, no server; the image must ship the `ducklake` and `postgres` extensions, plus the `duckdb` CLI and `/app/lake.sql` for `lake.sh`). It needs a static PV in `infra/lake/persistentvolumes.yaml` (`claimRef` `<app>/<app>-lake`, path `/home/server/lake/<app>` owned by uid `1000`). Details: `.docs/database.md`.
+**Postgres.** `postgres: true` at the top of an app's values creates a CNPG `Cluster` `<app>-pg` (credentials in the generated `<app>-pg-app` secret) and its NetworkPolicies. It also needs a static PV in `infra/cnpg/persistentvolumes.yaml` (`claimRef` `<app>/<app>-pg-1`, path `/home/server/postgres/<app>` created by hand on the host) and `sync-wave: "1"` on the Application. `postgres: true` on a component or job connects it: the chart sets `DATABASE_URL` and `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` from `<app>-pg-app`, and fails if `secretEnv` sets one of them too. `lake: true` on a component or job does the same and mounts the PVC `<app>-lake` at `/lake` for a DuckLake warehouse (catalog in the app's Postgres, no server; the image must ship the `ducklake` and `postgres` extensions, plus the `duckdb` CLI and `/app/lake.sql` for `lake.sh`). It needs a static PV in `infra/lake/persistentvolumes.yaml` (`claimRef` `<app>/<app>-lake`, path `/home/server/lake/<app>` owned by uid `1000`). Details: `.docs/database.md`.
 
 **Sync waves.** SealedSecrets `-1`, default `0` (operators such as `cnpg`), Applications with `postgres: true` `1`.
 
@@ -84,7 +84,7 @@ A new tool comes with all of these:
 - Renovate coverage (an image under `tools/` is picked up automatically, a chart in its Application too)
 - the docs listed under [Docs](#docs)
 
-A `charts/app` change bumps `Chart.yaml` `version` and must render with the values of atlas, homepage, meetly and oilfuel-analysis. Every app's Application pins the same `charts/app` version, so a new version goes into all of them in the same change, not into one app.
+A `charts/app` change bumps `Chart.yaml` `version` and must render with the values of every app in `apps/`. Every app's Application pins the same `charts/app` version, so a new version goes into all of them in the same change, not into one app.
 
 `.coderabbit.yaml` and `REVIEW.md` (Claude Code Review) hold the same review rules. A change to one goes into the other in the same commit.
 
@@ -93,8 +93,8 @@ A `charts/app` change bumps `Chart.yaml` `version` and must render with the valu
 Make every change as secure as the component allows, especially in `tools/`. Flag anything that grows the attack surface or blast radius:
 
 - Ingress always names its entrypoint. `public` only for public apps, everything else VPN-only through the middlewares above.
-- Pods: `runAsNonRoot`, `allowPrivilegeEscalation: false`, `capabilities.drop: [ALL]`, `seccompProfile: RuntimeDefault`, `readOnlyRootFilesystem: true` with `emptyDir` for writable paths where the image allows it, `automountServiceAccountToken: false` unless the pod has its own ServiceAccount. Requests and limits on every component and job of an app in `apps/`, set in its `values.yaml`, never hardcoded in `charts/app`. Infra, tools and the database servers (Postgres, DuckDB) have none.
-- `hostNetwork`, `hostPID`, `hostIPC`, `hostPath` outside `/home/server/`, `hostPort`, `privileged` or added capabilities need a stated reason, as a `PolicyException` in `.github/policies/pod-security.yaml` (current ones: beszel agent `hostNetwork`, `hostPID` and read-only `/proc`, `/sys`, samba running as root with added capabilities, Traefik `hostPort`s, kube-vip static pod with `hostNetwork`, root, `NET_ADMIN`/`NET_RAW` and the admin kubeconfig).
+- Pods: `runAsNonRoot`, `allowPrivilegeEscalation: false`, `capabilities.drop: [ALL]`, `seccompProfile: RuntimeDefault`, `readOnlyRootFilesystem: true` with `emptyDir` for writable paths where the image allows it, `automountServiceAccountToken: false` unless the pod has its own ServiceAccount. Requests and limits on every component and job of an app in `apps/`, set in its `values.yaml`, never hardcoded in `charts/app`. Infra, tools and the database server (Postgres) have none.
+- `hostNetwork`, `hostPID`, `hostIPC`, `hostPath` outside `/home/server/`, `hostPort`, `privileged` or added capabilities need a stated reason, as a `PolicyException` in `.github/policies/pod-security.yaml`, which lists the current ones with their reasons.
 - Secrets only as SealedSecrets, never in `values.yaml`, `env` or plain Secrets.
 - Images and charts pinned to a version, never `latest`.
 - NetworkPolicies no wider (sources, destinations, ports) than needed.
@@ -115,7 +115,7 @@ Messages are lowercase, with no trailing period. `{name}` is the app or director
 - **Update, no bump:** `{name}: {changes}`, e.g. `gatus: networkpolicies`. No `v{version}`, because the commit changes no version. Also used for things without a version, e.g. `kubelet: worker profile`
 - **Update and bump:** `{name} v{version}: {changes}`, e.g. `cloudflared v2026.10.3: read-only fs`
 - **Init:** `{name} v{version}: init`, e.g. `gatus v1.5.0: init`. `{version}` is the version the app starts with, or the first version tracked in the repo if it started on `latest`
-- **Init, own app:** `{name} v0.0.1: init`, e.g. `atlas v0.0.1: init`. Own apps (atlas, homepage, meetly, oilfuel-analysis) always start at `v0.0.1`
+- **Init, own app:** `{name} v0.0.1: init`, e.g. `atlas v0.0.1: init`. Own apps (`apps/`) always start at `v0.0.1`
 - **Init, no version:** `{name}: init`, e.g. `namespaces: init`. For plain resources without a version
 - **Several tools:** `tools: {changes}`, e.g. `tools: recreate strategy`. For a change to the `tools/` directory as a whole (sometimes cloudflared). A change to one tool uses that tool's name
 - **CI, Renovate, CodeRabbit, `REVIEW.md`:** `ci: {changes}`, e.g. `ci: renovate commit format`

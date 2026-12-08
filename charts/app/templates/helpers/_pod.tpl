@@ -60,10 +60,6 @@ containers:
     volumeMounts:
       - name: tmp
         mountPath: /tmp
-      {{- if .duckdb }}
-      - name: data
-        mountPath: /data
-      {{- end }}
       {{- if .lake }}
       - name: lake
         mountPath: /lake
@@ -75,11 +71,6 @@ containers:
 volumes:
   - name: tmp
     emptyDir: {}
-  {{- if .duckdb }}
-  - name: data
-    persistentVolumeClaim:
-      claimName: {{ .name }}
-  {{- end }}
   {{- if .lake }}
   - name: lake
     persistentVolumeClaim:

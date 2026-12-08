@@ -1,43 +1,32 @@
-{{/* The workload with the top-level image as its default, and the DuckDB port as QUACK_PORT when the app has a DuckDB server. */}}
-{{- define "app.withImage" -}}
+{{/* The workload with the top-level image as its default, and the Postgres connection when it uses Postgres or the lake, whose catalog is in Postgres. */}}
+{{- define "app.withDefaults" -}}
 {{- $workload := mergeOverwrite (dict "image" (deepCopy (.root.Values.image | default dict))) (deepCopy .workload) }}
-{{- if .root.Values.duckdb }}
-{{- $_ := set $workload "env" (append ($workload.env | default list) (dict "name" "QUACK_PORT" "value" (.root.Values.duckdb.port | toString))) }}
+{{- if or $workload.postgres $workload.lake }}
+{{- $secretEnv := $workload.secretEnv | default dict }}
+{{- $keys := dict "DATABASE_URL" "uri" "PGHOST" "host" "PGPORT" "port" "PGDATABASE" "dbname" "PGUSER" "username" "PGPASSWORD" "password" }}
+{{- range $name, $key := $keys }}
+{{- if hasKey $secretEnv $name }}
+{{- fail (printf "%s: %s comes from postgres or lake, remove it from secretEnv" $workload.name $name) }}
+{{- end }}
+{{- $_ := set $secretEnv $name (printf "%s-app/%s" (include "app.postgresName" $.root) $key) }}
+{{- end }}
+{{- $_ := set $workload "secretEnv" $secretEnv }}
 {{- end }}
 {{- toYaml $workload }}
 {{- end }}
 
-{{/* Components and the DuckDB server, rendered as Deployments. */}}
 {{- define "app.workloads" -}}
 {{- $workloads := list }}
 {{- range .Values.components }}
-{{- $workloads = append $workloads (fromYaml (include "app.withImage" (dict "root" $ "workload" .))) }}
-{{- end }}
-{{- if .Values.duckdb }}
-{{- $workloads = append $workloads (fromYaml (include "app.duckdb" .)) }}
+{{- $workloads = append $workloads (fromYaml (include "app.withDefaults" (dict "root" $ "workload" .))) }}
 {{- end }}
 {{- toYaml $workloads }}
-{{- end }}
-
-{{/* The DuckDB server. Its image runs as uid 1000, keeps its file in /data and reads QUACK_PORT and QUACK_TOKEN. */}}
-{{- define "app.duckdb" -}}
-name: {{ include "app.duckdbName" . }}
-image:
-  {{- toYaml .Values.duckdb.image | nindent 2 }}
-port: {{ .Values.duckdb.port }}
-runAsUser: 1000
-env:
-  - name: QUACK_PORT
-    value: {{ .Values.duckdb.port | quote }}
-secretEnv:
-  QUACK_TOKEN: {{ include "app.duckdbName" . }}/token
-duckdb: true
 {{- end }}
 
 {{- define "app.jobs" -}}
 {{- $jobs := list }}
 {{- range .Values.jobs }}
-{{- $jobs = append $jobs (fromYaml (include "app.withImage" (dict "root" $ "workload" .))) }}
+{{- $jobs = append $jobs (fromYaml (include "app.withDefaults" (dict "root" $ "workload" .))) }}
 {{- end }}
 {{- toYaml $jobs }}
 {{- end }}

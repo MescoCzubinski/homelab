@@ -126,23 +126,3 @@ spec:
       ports:
         - port: 6443
 {{- end }}
-{{- if .Values.duckdb }}
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: {{ .Release.Name }}-to-{{ include "app.duckdbName" . }}
-  namespace: {{ .Release.Namespace }}
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/name: {{ include "app.duckdbName" . }}
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - podSelector:
-            {{- include "app.appPodSelector" . | nindent 12 }}
-      ports:
-        - port: {{ .Values.duckdb.port }}
-{{- end }}

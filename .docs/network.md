@@ -47,9 +47,9 @@ The VIP is a LAN address, so `6443` on it is still closed on `enp1s0f0` and open
 Traffic inside the cluster is closed by default and opened one path at a time. Every app, tool and infra namespace is default-deny for incoming traffic, and each policy allows one source to reach one destination. A compromised pod therefore can't reach its neighbours.
 
 - **Apps and tools:** accept traffic only from the `traefik` namespace, so nothing is reachable except through Traefik. Gatus is also allowed in, to probe the services. An app with no `port` accepts nothing (`nobody-to-<app>`).
-- **Databases:** an app's `<app>-pg` and `<app>-duckdb` pods accept traffic only from the app itself, and `<app>-pg` also from `cnpg-system`, see [database.md](database.md#access).
+- **Databases:** an app's `<app>-pg` pods accept traffic only from the app itself and from `cnpg-system`, see [database.md](database.md#access).
 - **Apps:** also have egress rules, because public apps are the most likely to be compromised. They can reach DNS, their own namespace and the internet, but not the LAN, the node (kubelet, API server) or other namespaces. Only the database reaches the API server, which CloudNativePG needs.
-- **Infra:** `argocd`, `cloudflared`, `traefik`, `cnpg-system`, `sealed-secrets`, `duckdb` and `lake` allow only what they need. `cloudflared` allows nothing in, since it only makes outbound connections, and `duckdb` and `lake` nothing, since they hold no pods. The API server runs on the host network, so the webhook ports of `cnpg-system` and `sealed-secrets` are open to anywhere.
+- **Infra:** each namespace allows only what it needs. A namespace that only makes outbound connections or holds no pods allows nothing in. The API server runs on the host network, so the operators' webhook ports are open to anywhere.
 
 Policies are named `<from>-to-<to>`, after the direction of the traffic they allow, e.g. `traefik-to-<app>` or `<app>-to-dns`. A policy lives in the namespace it protects, and `nobody-to-<namespace>` is the default-deny. The policies of apps come from `charts/app`, those of tools and infra from their own directories.
 
@@ -63,10 +63,9 @@ Entrypoints decide where traffic comes in. Middlewares decide who is allowed thr
 | ---------------------- | ---------------------------- | ------------------------ |
 | `public :8080`         | `cloudflared` only (cluster) | none, or GitHub IPs only |
 | `websecure :443`       | VPN                          | HTTP VPN only            |
-| `samba-tcp :445`       | VPN                          | TCP VPN only             |
-| `syncthing-tcp :22000` | VPN                          | TCP VPN only             |
+| `<tool>-tcp :<port>`   | VPN                          | TCP VPN only             |
 
-Ports in `values.yaml`: `port` is where Traefik listens in the pod, `exposedPort` is the Service port (used only by `public`), `hostPort` is the port on the VPN IP `192.168.0.1`. `additionalArguments` override entrypoint addresses to `:<port>`, because the chart prefixes them with `hostIP`, which doesn't exist inside the pod.
+A tool that speaks TCP instead of HTTP gets its own `<tool>-tcp` entrypoint. Ports in `values.yaml`: `port` is where Traefik listens in the pod, `exposedPort` is the Service port (used only by `public`), `hostPort` is the port on the VPN IP `192.168.0.1`. `additionalArguments` override entrypoint addresses to `:<port>`, because the chart prefixes them with `hostIP`, which doesn't exist inside the pod.
 
 ## TLS
 

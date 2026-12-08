@@ -12,12 +12,6 @@
     "imagePullSecrets": { "type": "array", "items": { "type": "string" } },
     "securityContext": { "type": "object" },
     "image": { "$ref": "#/definitions/image" },
-    "duckdb": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["image", "port"],
-      "properties": { "image": { "$ref": "#/definitions/image" }, "port": { "type": "integer" } }
-    },
     "jobs": {
       "type": "array",
       "items": {
@@ -31,7 +25,9 @@
           "env": { "type": "array" },
           "secretEnv": { "$ref": "#/definitions/secretEnv" },
           "runAsUser": { "type": "integer" },
-          "writablePaths": { "$ref": "#/definitions/writablePaths" },
+          "noPostgres": { "properties": { "postgres": { "const": false }, "lake": { "const": false } } },
+    "writablePaths": { "$ref": "#/definitions/writablePaths" },
+          "postgres": { "type": "boolean" },
           "lake": { "type": "boolean" },
           "securityContext": { "type": "object" },
           "resources": { "type": "object" }
@@ -61,7 +57,9 @@
           "env": { "type": "array" },
           "secretEnv": { "$ref": "#/definitions/secretEnv" },
           "runAsUser": { "type": "integer" },
-          "writablePaths": { "$ref": "#/definitions/writablePaths" },
+          "noPostgres": { "properties": { "postgres": { "const": false }, "lake": { "const": false } } },
+    "writablePaths": { "$ref": "#/definitions/writablePaths" },
+          "postgres": { "type": "boolean" },
           "lake": { "type": "boolean" },
           "securityContext": { "type": "object" },
           "resources": { "type": "object" }
@@ -69,13 +67,26 @@
       }
     }
   },
-  "if": { "not": { "required": ["image"] } },
-  "then": {
-    "properties": {
-      "components": { "items": { "required": ["image"] } },
-      "jobs": { "items": { "required": ["image"] } }
+  "allOf": [
+    {
+      "if": { "not": { "required": ["image"] } },
+      "then": {
+        "properties": {
+          "components": { "items": { "required": ["image"] } },
+          "jobs": { "items": { "required": ["image"] } }
+        }
+      }
+    },
+    {
+      "if": { "not": { "properties": { "postgres": { "const": true } }, "required": ["postgres"] } },
+      "then": {
+        "properties": {
+          "components": { "items": { "$ref": "#/definitions/noPostgres" } },
+          "jobs": { "items": { "$ref": "#/definitions/noPostgres" } }
+        }
+      }
     }
-  },
+  ],
   "definitions": {
     "image": {
       "type": "object",
@@ -88,6 +99,7 @@
     },
     "command": { "type": "array", "minItems": 1, "items": { "type": "string" } },
     "secretEnv": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[^/]+(/[^/]+)?$" } },
+    "noPostgres": { "properties": { "postgres": { "const": false }, "lake": { "const": false } } },
     "writablePaths": { "type": "array", "items": { "type": "string", "pattern": "^/", "not": { "const": "/tmp" } } }
   }
 }

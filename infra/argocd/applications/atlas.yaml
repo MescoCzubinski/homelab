@@ -12,7 +12,7 @@ spec:
   sources:
     - repoURL: ghcr.io/mescoczubinski/charts
       chart: app
-      targetRevision: 0.5.0
+      targetRevision: 0.6.0
       helm:
         releaseName: atlas
         valueFiles:
