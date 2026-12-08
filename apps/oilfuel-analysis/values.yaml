@@ -17,8 +17,7 @@ jobs:
         value: ./migrations
       - name: DBMATE_NO_DUMP_SCHEMA
         value: "true"
-    secretEnv:
-      DATABASE_URL: oilfuel-analysis-pg-app/uri
+    postgres: true
     resources:
       requests:
         cpu: 10m
@@ -36,8 +35,6 @@ components:
       - -m
       - services.dagster_server
     env:
-      - name: PYTHONPATH
-        value: /app/src
       - name: RUNTIME__DLTHUB_TELEMETRY
         value: "false"
       - name: DESTINATION__DUCKLAKE__CREDENTIALS__DUCKLAKE_NAME
@@ -48,11 +45,6 @@ components:
       DB_URL: oilfuel-analysis-pg-app/uri
       DESTINATION__DUCKLAKE__CREDENTIALS__CATALOG: oilfuel-analysis-pg-app/uri
       EIA_API_KEY: oilfuel-analysis-eia
-      PGHOST: oilfuel-analysis-pg-app/host
-      PGPORT: oilfuel-analysis-pg-app/port
-      PGDATABASE: oilfuel-analysis-pg-app/dbname
-      PGUSER: oilfuel-analysis-pg-app/username
-      PGPASSWORD: oilfuel-analysis-pg-app/password
     lake: true
     resources:
       requests:
@@ -76,11 +68,9 @@ components:
       - /
     probe:
       path: /server_info
-    env:
-      - name: PYTHONPATH
-        value: /app/src
     secretEnv:
       DB_URL: oilfuel-analysis-pg-app/uri
+    postgres: true
     resources:
       requests:
         cpu: 50m
@@ -94,12 +84,10 @@ components:
       - python
       - -m
       - services.ais_collector
-    env:
-      - name: PYTHONPATH
-        value: /app/src
     secretEnv:
       DB_URL: oilfuel-analysis-pg-app/uri
       AIS_API_KEY: oilfuel-analysis-ais
+    postgres: true
     resources:
       requests:
         cpu: 50m

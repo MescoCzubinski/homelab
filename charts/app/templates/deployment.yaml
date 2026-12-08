@@ -15,10 +15,6 @@ metadata:
 spec:
   replicas: 1
   revisionHistoryLimit: 3
-  {{- if .duckdb }}
-  strategy:
-    type: Recreate
-  {{- end }}
   selector:
     matchLabels:
       {{- include "app.selectorLabels" $args | nindent 6 }}
