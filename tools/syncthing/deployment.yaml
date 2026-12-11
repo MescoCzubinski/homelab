@@ -25,7 +25,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: syncthing-gui-auth
-          image: syncthing/syncthing:2.1.7
+          image: syncthing/syncthing:2.2.0
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -62,7 +62,7 @@ spec:
               mountPath: /tmp
       containers:
         - name: syncthing
-          image: syncthing/syncthing:2.1.7
+          image: syncthing/syncthing:2.2.0
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
