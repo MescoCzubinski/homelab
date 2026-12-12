@@ -8,6 +8,9 @@ components:
       repository: ghcr.io/mescoczubinski/homepage
       tag: v0.0.1
     port: 3000
+    env:
+      - name: API_URL
+        value: http://homepage-backend:8080
     paths:
       - /
     probe:
@@ -25,6 +28,9 @@ components:
       repository: ghcr.io/mescoczubinski/homepage-api
       tag: v0.0.1
     port: 8080
+    env:
+      - name: SITE_URL
+        value: https://czubinski.dev
     paths:
       - /api
     probe:
