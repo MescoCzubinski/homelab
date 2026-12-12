@@ -21,4 +21,4 @@
 
 ## Operating System
 
-- **OS:** Fedora Linux 44 (Server Edition)
+- **OS:** Fedora Linux 45 (Server Edition)
