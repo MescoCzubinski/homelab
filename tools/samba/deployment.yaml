@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: samba
-          image: ghcr.io/servercontainers/samba:smbd-only-a3.25.0-s4.23.14-r0
+          image: ghcr.io/servercontainers/samba:smbd-only-a3.25.1-s4.23.14-r0
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
