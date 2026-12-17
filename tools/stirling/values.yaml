@@ -3,7 +3,7 @@ fullnameOverride: stirling
 image:
   registry: docker.io
   repository: stirlingtools/stirling-pdf
-  tag: 3.5.0
+  tag: 3.6.1
 
 strategy:
   type: Recreate
