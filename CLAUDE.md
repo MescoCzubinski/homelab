@@ -86,7 +86,7 @@ A new tool comes with all of these:
 
 A `charts/app` change bumps `Chart.yaml` `version` and must render with the values of every app in `apps/`. Every app's Application pins the same `charts/app` version, so a new version goes into all of them in the same change, not into one app.
 
-`.coderabbit.yaml` and `REVIEW.md` (Claude Code Review) hold the same review rules. A change to one goes into the other in the same commit.
+Review rules live only in `REVIEW.md`. Claude Code Review and CodeRabbit (code guidelines, read by default) both read it, `.coderabbit.yaml` sets only CodeRabbit's behaviour.
 
 ### Security
 

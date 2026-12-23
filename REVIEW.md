@@ -1,6 +1,6 @@
 # Review instructions
 
-Same rules as `.coderabbit.yaml`. A change to one goes into the other.
+The only file with review rules, read by Claude Code Review and by CodeRabbit (as a code guideline). `.coderabbit.yaml` sets only CodeRabbit's behaviour.
 
 Be concise and direct. No pleasantries, only concrete, actionable comments.
 
