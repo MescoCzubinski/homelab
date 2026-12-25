@@ -48,6 +48,7 @@ Each private tool in `tools/` has its own Application: a plain directory of mani
 - [Argo CD](https://argoproj.github.io/cd/) - GitOps controller
 - [Basic Memory](https://github.com/basicmachines-co/basic-memory) - knowledge base for AI assistants (MCP)
 - [Beszel](https://beszel.dev) - server monitoring
+- [changedetection.io](https://changedetection.io) - watches web pages for changes, e.g. new shows and ticket sales
 - [ConvertX](https://github.com/C4illin/ConvertX) - file converter
 - [Gatus](https://gatus.io) - status page and health checks
 - oilfuel-analysis - Student's project

@@ -55,6 +55,7 @@
 - [x] Basic Memory
 - [x] Oilfuel Analysis
 - [x] Zipline
+- [x] changedetection.io
 - [ ] RustDesk
 - [ ] Sonarr, Radarr, Lidarr
 - [ ] AFFiNE
