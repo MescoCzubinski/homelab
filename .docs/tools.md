@@ -12,6 +12,7 @@ Pods run non-root, and each data directory must be owned by the pod's uid on the
 
 - **Basic Memory:** MCP server at `memory.czubinski.dev/mcp`, notes in `/home/server/basic-memory/data`, SQLite index and embedding model in `/home/server/basic-memory/config`
 - **Beszel:** server monitoring at `beszel.czubinski.dev`, data in `/home/server/beszel/hub-data`
+- **changedetection.io:** page change alerts at `changedetection.czubinski.dev`, watches and notification URLs (Discord) set in its UI, data in `/home/server/changedetection/datastore`
 - **ConvertX:** file conversion at `convert.czubinski.dev`, data in `/home/server/convertx/data`
 - **Gatus:** uptime checks and status page at `gatus.czubinski.dev`, data in `/home/server/gatus/data` (SQLite)
 - **Stirling PDF:** PDF tools at `stirling.czubinski.dev`, data in `/home/server/stirling/config`
@@ -25,19 +26,10 @@ Docker Hub wherever the project publishes there. Renovate reads release dates on
 
 - **Basic Memory:** `ghcr.io/basicmachines-co/basic-memory`
 - **Beszel:** `henrygd/beszel`, agent `henrygd/beszel-agent`
+- **changedetection.io:** `dgtlmoon/changedetection.io`
 - **ConvertX:** `c4illin/convertx`
 - **Gatus:** `twinproduction/gatus`
 - **Samba:** `ghcr.io/servercontainers/samba`
 - **Stirling PDF:** `stirlingtools/stirling-pdf`
 - **Syncthing:** `syncthing/syncthing`
 - **Zipline:** `diced/zipline`
-
-## Zipline
-
-The one tool with a public route, so share links open for anyone. One host per entrypoint, and `CORE_DEFAULT_DOMAIN` makes Zipline hand out public links:
-
-- **VPN (`websecure`, `zipline.czubinski.dev`):** everything, dashboard, login and upload API included
-- **Public (`public`, `share.czubinski.dev`):** only what a link needs: files `/u/`, `/r/`, `/raw/`, short links `/go/`, view pages `/view/` with `/assets/`, `/api/server/public` and `/api/server/themes`, and the password check `/api/user/{files,urls}/<id>/password` (an `IngressRoute`, because an `Ingress` path can't start with the `^` of an anchored `PathRegexp`, middleware `http-ratelimit`: 5 tries a minute per `CF-Connecting-IP`)
-- **Not public:** File Requests (`/request/`), so nobody without the VPN uploads anything
-- **Egress:** only DNS and its Postgres on `5432` (`zipline-to-postgres`), no internet, so a compromised pod can't fetch tools or send data out. `FEATURES_VERSION_CHECKING=false`, because the version check calls `api.github.com`
-- **Client IPs:** `CORE_TRUSTED_PROXIES=10.244.0.0/16`, so Zipline reads `X-Forwarded-For` from Traefik
