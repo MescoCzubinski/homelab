@@ -54,6 +54,8 @@
 - [x] Atlas
 - [x] Basic Memory
 - [x] Oilfuel Analysis
+- [x] Zipline
 - [ ] RustDesk
 - [ ] Sonarr, Radarr, Lidarr
 - [ ] AFFiNE
+- [ ] Immich

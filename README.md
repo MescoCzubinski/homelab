@@ -54,6 +54,7 @@ Each private tool in `tools/` has its own Application: a plain directory of mani
 - [Stirling PDF](https://www.stirling.com) - PDF tools
 - [Syncthing](https://syncthing.net) - file sync
 - [Samba](https://www.samba.org) - network file share
+- [Zipline](https://zipline.diced.sh) - file sharing and short links, the links themselves public
 
 Tool details and where their data lives: [.docs/tools.md](.docs/tools.md).
 

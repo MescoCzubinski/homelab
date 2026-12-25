@@ -45,17 +45,17 @@ lake.sh <app> < query.sql
 
 **Three tiers, each with its own shape:**
 
-| tier     | how it's deployed                                                                 | access                                               | Pod Security labels                  |
-| -------- | --------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------ |
+| tier     | how it's deployed                                                                 | access                                                      | Pod Security labels                  |
+| -------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------ |
 | `apps/`  | `values.yaml` for the shared `charts/app` chart, Application pins a chart version | `public` via Cloudflare tunnel, `vpn`, or none (no Ingress) | `enforce`/`warn`/`audit: restricted` |
-| `tools/` | upstream chart + `values.yaml` where one exists, else plain manifests             | VPN only                                             | `warn`/`audit: restricted`           |
-| `infra/` | upstream chart or plain manifests                                                 | n/a                                                  | `warn`/`audit: baseline`             |
+| `tools/` | upstream chart + `values.yaml` where one exists, else plain manifests             | VPN only, except Zipline's share links                      | `warn`/`audit: restricted`           |
+| `infra/` | upstream chart or plain manifests                                                 | n/a                                                         | `warn`/`audit: baseline`             |
 
 The labels are set through the Application's `managedNamespaceMetadata`. Tools keep data in `hostPath` under `/home/server/<tool>/`, use `strategy: Recreate` and `revisionHistoryLimit: 3`.
 
 **`charts/app`.** A list of `components`, each rendered as a Deployment, plus a Service when it has a `port`. A top-level `image` is the default for every component and job, `command` overrides the image's entrypoint. `jobs` render as Argo `Sync` hook Jobs (migrations), wave `1`, and then the Deployments move to wave `2`. The Ingress routes each component's `paths` on `host` (default `<release>.czubinski.dev`). `access` (`public`/`vpn`/`github`) picks the Traefik entrypoint and middleware. `values.schema.json` has `additionalProperties: false`, so a new value needs a schema entry. `secretEnv` maps `ENV: secret` or `ENV: secret/key`. The root fs is read-only: `/tmp` is an `emptyDir`, and `writablePaths` adds one `emptyDir` per path. The chart also ships the app's NetworkPolicies (`nobody-to-<app>` instead of `traefik-to-<app>` when no component has a `port`), so app policies are changed here, not in `apps/`.
 
-**Traffic.** Public: Cloudflare → `cloudflared` → Traefik entrypoint `public`. Private: WireGuard → Traefik `websecure` (HTTP, middleware `default-http-vpn-only@kubernetescrd`) or a TCP entrypoint from `infra/traefik/values.yaml` (`IngressRouteTCP` with middleware `tcp-vpn-only` from namespace `default`). The Argo CD webhook is the one `public` route with a middleware (`http-gh-only`, GitHub IP ranges only). Details: `.docs/network.md`.
+**Traffic.** Public: Cloudflare → `cloudflared` → Traefik entrypoint `public`. Private: WireGuard → Traefik `websecure` (HTTP, middleware `default-http-vpn-only@kubernetescrd`) or a TCP entrypoint from `infra/traefik/values.yaml` (`IngressRouteTCP` with middleware `tcp-vpn-only` from namespace `default`). Two `public` routes have a middleware: the Argo CD webhook (`http-gh-only`, GitHub IP ranges only) and Zipline's password check (`http-ratelimit`, per `CF-Connecting-IP`). Details: `.docs/network.md`.
 
 **NetworkPolicies.** Every namespace is default-deny, plus one policy per allowed path, named `<source>-to-<target>` (`traefik-to-gatus`, `atlas-to-dns`, `nobody-to-<ns>` is the deny). Ingress policies live in the target's namespace, egress policies in the source's. Apps also get egress limits: DNS, their own pods, their Postgres on 5432 and the internet, but not RFC1918 ranges.
 
@@ -84,7 +84,7 @@ A new tool comes with all of these:
 - Renovate coverage (an image under `tools/` is picked up automatically, a chart in its Application too)
 - the docs listed under [Docs](#docs)
 
-Ingress files are named by protocol: `ingress.yaml` holds every HTTP `Ingress` of a component, whatever the entrypoint, `ingress-tcp.yaml` every `IngressRouteTCP`.
+Ingress files are named by protocol: `ingress.yaml` holds every HTTP `Ingress` of a component, whatever the entrypoint (an `IngressRoute` only where an `Ingress` can't express the rule, such as Zipline's anchored `PathRegexp`), `ingress-tcp.yaml` every `IngressRouteTCP`.
 
 A `charts/app` change bumps `Chart.yaml` `version` and must render with the values of every app in `apps/`. Every app's Application pins the same `charts/app` version, so a new version goes into all of them in the same change, not into one app.
 
@@ -94,7 +94,7 @@ Review rules live only in `REVIEW.md`. Claude Code Review and CodeRabbit (code g
 
 Make every change as secure as the component allows, especially in `tools/`. Flag anything that grows the attack surface or blast radius:
 
-- Ingress always names its entrypoint. `public` only for public apps, everything else VPN-only through the middlewares above.
+- Ingress always names its entrypoint. `public` only for public apps and the share-link paths of Zipline, everything else VPN-only through the middlewares above.
 - Pods: `runAsNonRoot`, `allowPrivilegeEscalation: false`, `capabilities.drop: [ALL]`, `seccompProfile: RuntimeDefault`, `readOnlyRootFilesystem: true` with `emptyDir` for writable paths where the image allows it, `automountServiceAccountToken: false` unless the pod has its own ServiceAccount. Requests and limits on every component and job of an app in `apps/`, set in its `values.yaml`, never hardcoded in `charts/app`. Infra, tools and the database server (Postgres) have none.
 - `hostNetwork`, `hostPID`, `hostIPC`, `hostPath` outside `/home/server/`, `hostPort`, `privileged` or added capabilities need a stated reason, as a `PolicyException` in `.github/policies/pod-security.yaml`, which lists the current ones with their reasons.
 - Secrets only as SealedSecrets, never in `values.yaml`, `env` or plain Secrets.
