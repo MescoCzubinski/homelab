@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: changedetection
+  namespace: changedetection
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: changedetection
+  template:
+    metadata:
+      labels:
+        app: changedetection
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: changedetection
+          image: dgtlmoon/changedetection.io:0.71.5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: TZ
+              value: Europe/Warsaw
+            - name: HOME
+              value: /tmp
+            - name: BASE_URL
+              value: https://changedetection.czubinski.dev
+            - name: DISABLE_VERSION_CHECK
+              value: "true"
+          ports:
+            - containerPort: 5000
+          volumeMounts:
+            - name: datastore
+              mountPath: /datastore
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: datastore
+          hostPath:
+            path: /home/server/changedetection/datastore
+            type: DirectoryOrCreate
+        - name: tmp
+          emptyDir: {}
