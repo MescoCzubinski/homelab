@@ -47,3 +47,28 @@ spec:
               operator: In
               values:
                 - myserver.home
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: postgres-zipline
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-postgres
+  claimRef:
+    namespace: zipline
+    name: zipline-pg-1
+  local:
+    path: /home/server/postgres/zipline
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - myserver.home
