@@ -1,0 +1,109 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: zipline
+  namespace: zipline
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.middlewares: default-http-vpn-only@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: zipline.czubinski.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: zipline
+                port:
+                  number: 3000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: zipline-public
+  namespace: zipline
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: public
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: share.czubinski.dev
+      http:
+        paths:
+          - path: /u/
+            pathType: Prefix
+            backend:
+              service:
+                name: zipline
+                port:
+                  number: 3000
+          - path: /r/
+            pathType: Prefix
+            backend:
+              service:
+                name: zipline
+                port:
+                  number: 3000
+          - path: /raw/
+            pathType: Prefix
+            backend:
+              service:
+                name: zipline
+                port:
+                  number: 3000
+          - path: /go/
+            pathType: Prefix
+            backend:
+              service:
+                name: zipline
+                port:
+                  number: 3000
+          - path: /view/
+            pathType: Prefix
+            backend:
+              service:
+                name: zipline
+                port:
+                  number: 3000
+          - path: /assets/
+            pathType: Prefix
+            backend:
+              service:
+                name: zipline
+                port:
+                  number: 3000
+          - path: /api/server/public
+            pathType: Exact
+            backend:
+              service:
+                name: zipline
+                port:
+                  number: 3000
+          - path: /api/server/themes
+            pathType: Exact
+            backend:
+              service:
+                name: zipline
+                port:
+                  number: 3000
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: zipline-public-password
+  namespace: zipline
+spec:
+  entryPoints:
+    - public
+  routes:
+    - match: Host(`share.czubinski.dev`) && PathRegexp(`^/api/user/(files|urls)/[^/]+/password$`)
+      kind: Rule
+      middlewares:
+        - name: http-ratelimit
+          namespace: default
+      services:
+        - name: zipline
+          port: 3000

@@ -15,7 +15,7 @@ Argo CD runs in the cluster and keeps it in sync with this repo. Everything unde
 One parent Application, `argocd`, manages Argo itself and every file in `infra/argocd/applications/`. The parent deploys:
 
 - the Argo CD chart itself, including the GUI and its VPN-only ingress (`server.ingress`)
-- the webhook ingress `ingress-gh.yaml`
+- the webhook ingress `ingress.yaml`
 - `sealed-secret.yaml`, `networkpolicy.yaml` and `appproject.yaml` (the `default` project) from `infra/argocd`
 - one child Application per file in `applications/`
 
@@ -44,7 +44,7 @@ A push to this repo triggers a GitHub webhook to `argo.czubinski.dev/api/webhook
 
 ![Webhook](images/argocd-webhook.png)
 
-- **Ingress:** `ingress-gh.yaml` exposes only `/api/webhook` on `argo.czubinski.dev` through the `public` entrypoint, the GUI on `argocd.czubinski.dev` is VPN-only
+- **Ingress:** `ingress.yaml` exposes only `/api/webhook` on `argo.czubinski.dev` through the `public` entrypoint, the GUI on `argocd.czubinski.dev` is VPN-only
 - **Middleware:** `http-gh-only` lets through only GitHub's webhook IP ranges, read from `X-Forwarded-For` because requests arrive through `cloudflared`
 - **Signature:** `configs.secret.githubSecret` reads `argocd-webhook:github`, so Argo rejects payloads not signed with that secret
 

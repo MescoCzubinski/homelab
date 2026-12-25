@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zipline
+  namespace: zipline
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: zipline
+  template:
+    metadata:
+      labels:
+        app: zipline
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: zipline
+          image: diced/zipline:4.8.5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: TZ
+              value: Europe/Warsaw
+            - name: CORE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: zipline-core
+                  key: secret
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: zipline-pg-app
+                  key: uri
+            - name: CORE_DEFAULT_DOMAIN
+              value: share.czubinski.dev
+            - name: CORE_RETURN_HTTPS_URLS
+              value: "true"
+            - name: CORE_TRUST_PROXY
+              value: "true"
+            - name: CORE_TRUSTED_PROXIES
+              value: 10.244.0.0/16
+            - name: FEATURES_VERSION_CHECKING
+              value: "false"
+            - name: DATASOURCE_TYPE
+              value: local
+            - name: DATASOURCE_LOCAL_DIRECTORY
+              value: /zipline/uploads
+          ports:
+            - containerPort: 3000
+          volumeMounts:
+            - name: uploads
+              mountPath: /zipline/uploads
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: uploads
+          hostPath:
+            path: /home/server/zipline/uploads
+            type: DirectoryOrCreate
+        - name: tmp
+          emptyDir: {}
