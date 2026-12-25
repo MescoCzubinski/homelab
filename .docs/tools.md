@@ -1,6 +1,6 @@
 # Tools
 
-Self-hosted tools, each synced by its own Argo CD Application, either as plain manifests or an upstream Helm chart. All are VPN-only and reachable only through Traefik, and their data lives in `hostPath` under `/home/server/`
+Self-hosted tools, each synced by its own Argo CD Application, either as plain manifests or an upstream Helm chart. All are VPN-only and reachable only through Traefik, except the share links of [Zipline](#zipline), and their data lives in `hostPath` under `/home/server/`
 
 ![Tools](images/tools.png)
 
@@ -17,6 +17,7 @@ Pods run non-root, and each data directory must be owned by the pod's uid on the
 - **Stirling PDF:** PDF tools at `stirling.czubinski.dev`, data in `/home/server/stirling/config`
 - **Syncthing:** file sync at `syncthing.czubinski.dev` and `:22000`, data in `/home/server/syncthing/{config,data}`
 - **Samba:** network share `Shared` at `\\192.168.0.1\Shared` (`:445`), data in `/home/server/samba/Shared`
+- **Zipline:** file sharing and short links at `zipline.czubinski.dev`, share links at `share.czubinski.dev`, uploads in `/home/server/zipline/uploads`, metadata in its own Postgres `zipline-pg` ([database.md](database.md#postgres))
 
 ## Images
 
@@ -29,3 +30,14 @@ Docker Hub wherever the project publishes there. Renovate reads release dates on
 - **Samba:** `ghcr.io/servercontainers/samba`
 - **Stirling PDF:** `stirlingtools/stirling-pdf`
 - **Syncthing:** `syncthing/syncthing`
+- **Zipline:** `diced/zipline`
+
+## Zipline
+
+The one tool with a public route, so share links open for anyone. One host per entrypoint, and `CORE_DEFAULT_DOMAIN` makes Zipline hand out public links:
+
+- **VPN (`websecure`, `zipline.czubinski.dev`):** everything, dashboard, login and upload API included
+- **Public (`public`, `share.czubinski.dev`):** only what a link needs: files `/u/`, `/r/`, `/raw/`, short links `/go/`, view pages `/view/` with `/assets/`, `/api/server/public` and `/api/server/themes`, and the password check `/api/user/{files,urls}/<id>/password` (`PathRegexp`, middleware `http-ratelimit`: 5 tries a minute per `CF-Connecting-IP`)
+- **Not public:** File Requests (`/request/`), so nobody without the VPN uploads anything
+- **Egress:** only DNS and its Postgres on `5432` (`zipline-to-postgres`), no internet, so a compromised pod can't fetch tools or send data out. `FEATURES_VERSION_CHECKING=false`, because the version check calls `api.github.com`
+- **Client IPs:** `CORE_TRUSTED_PROXIES=10.244.0.0/16`, so Zipline reads `X-Forwarded-For` from Traefik

@@ -59,11 +59,11 @@ Entrypoints decide where traffic comes in. Middlewares decide who is allowed thr
 
 ![Traefik](images/traefik.png)
 
-| entrypoint             | reachable from               | middleware               |
-| ---------------------- | ---------------------------- | ------------------------ |
-| `public :8080`         | `cloudflared` only (cluster) | none, or GitHub IPs only |
-| `websecure :443`       | VPN                          | HTTP VPN only            |
-| `<tool>-tcp :<port>`   | VPN                          | TCP VPN only             |
+| entrypoint             | reachable from               | middleware                           |
+| ---------------------- | ---------------------------- | ------------------------------------ |
+| `public :8080`         | `cloudflared` only (cluster) | none, GitHub IPs only, or rate limit |
+| `websecure :443`       | VPN                          | HTTP VPN only                        |
+| `<tool>-tcp :<port>`   | VPN                          | TCP VPN only                         |
 
 A tool that speaks TCP instead of HTTP gets its own `<tool>-tcp` entrypoint. Ports in `values.yaml`: `port` is where Traefik listens in the pod, `exposedPort` is the Service port (used only by `public`), `hostPort` is the port on the VPN IP `192.168.0.1`. `additionalArguments` override entrypoint addresses to `:<port>`, because the chart prefixes them with `hostIP`, which doesn't exist inside the pod.
 
