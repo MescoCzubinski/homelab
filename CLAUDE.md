@@ -84,6 +84,8 @@ A new tool comes with all of these:
 - Renovate coverage (an image under `tools/` is picked up automatically, a chart in its Application too)
 - the docs listed under [Docs](#docs)
 
+Ingress files are named by protocol: `ingress.yaml` holds every HTTP `Ingress` of a component, whatever the entrypoint, `ingress-tcp.yaml` every `IngressRouteTCP`.
+
 A `charts/app` change bumps `Chart.yaml` `version` and must render with the values of every app in `apps/`. Every app's Application pins the same `charts/app` version, so a new version goes into all of them in the same change, not into one app.
 
 Review rules live only in `REVIEW.md`. Claude Code Review and CodeRabbit (code guidelines, read by default) both read it, `.coderabbit.yaml` sets only CodeRabbit's behaviour.
