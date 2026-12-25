@@ -55,6 +55,12 @@ Each private tool in `tools/` has its own Application: a plain directory of mani
 - [Syncthing](https://syncthing.net) - file sync
 - [Samba](https://www.samba.org) - network file share
 - [Zipline](https://zipline.diced.sh) - file sharing and short links, the links themselves public
+- [Sonarr](https://sonarr.tv) - finds and downloads series
+- [Radarr](https://radarr.video) - finds and downloads films
+- [Lidarr](https://lidarr.audio) - finds and downloads music
+- [Prowlarr](https://prowlarr.com) - torrent indexers for Sonarr, Radarr and Lidarr
+- [qBittorrent](https://www.qbittorrent.org) - torrent client
+- [Jellyfin](https://jellyfin.org) - media server for the downloaded series, films and music
 
 Tool details and where their data lives: [.docs/tools.md](.docs/tools.md).
 

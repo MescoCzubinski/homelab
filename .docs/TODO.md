@@ -55,7 +55,7 @@
 - [x] Basic Memory
 - [x] Oilfuel Analysis
 - [x] Zipline
+- [x] Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent, Jellyfin
 - [ ] RustDesk
-- [ ] Sonarr, Radarr, Lidarr
 - [ ] AFFiNE
 - [ ] Immich
