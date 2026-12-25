@@ -22,7 +22,8 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: traefik
     - from:
-        - podSelector: {}
+        - podSelector:
+            {{- include "app.appPodSelector" . | nindent 12 }}
   {{- end }}
 ---
 apiVersion: networking.k8s.io/v1
@@ -60,7 +61,16 @@ spec:
     - Egress
   egress:
     - to:
-        - podSelector: {}
+        - podSelector:
+            {{- include "app.appPodSelector" . | nindent 12 }}
+    {{- if .Values.postgres }}
+    - to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: {{ include "app.postgresName" . }}
+      ports:
+        - port: 5432
+    {{- end }}
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0
