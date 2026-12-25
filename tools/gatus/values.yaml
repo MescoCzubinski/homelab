@@ -176,6 +176,54 @@ config:
         - "[STATUS] == 200"
       alerts:
         - type: custom
+    - name: Sonarr
+      group: tools
+      url: "http://sonarr.sonarr.svc.cluster.local:8989/ping"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
+    - name: Radarr
+      group: tools
+      url: "http://radarr.radarr.svc.cluster.local:7878/ping"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
+    - name: Lidarr
+      group: tools
+      url: "http://lidarr.lidarr.svc.cluster.local:8686/ping"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
+    - name: Prowlarr
+      group: tools
+      url: "http://prowlarr.prowlarr.svc.cluster.local:9696/ping"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
+    - name: qBittorrent
+      group: tools
+      url: "http://qbittorrent.qbittorrent.svc.cluster.local:8080/"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
+    - name: Jellyfin
+      group: tools
+      url: "http://jellyfin.jellyfin.svc.cluster.local:8096/health"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
     - name: Syncthing sync
       group: tools
       url: "tcp://syncthing.syncthing.svc.cluster.local:22000"

@@ -46,7 +46,7 @@ The VIP is a LAN address, so `6443` on it is still closed on `enp1s0f0` and open
 
 Traffic inside the cluster is closed by default and opened one path at a time. Every app, tool and infra namespace is default-deny for incoming traffic, and each policy allows one source to reach one destination. A compromised pod therefore can't reach its neighbours.
 
-- **Apps and tools:** accept traffic only from the `traefik` namespace, so nothing is reachable except through Traefik. Gatus is also allowed in, to probe the services. An app with no `port` accepts nothing (`nobody-to-<app>`).
+- **Apps and tools:** accept traffic only from the `traefik` namespace, so nothing is reachable except through Traefik. Gatus is also allowed in, to probe the services. An app with no `port` accepts nothing (`nobody-to-<app>`). The arr tools also accept each other, one path each, and qBittorrent's egress is DNS and the internet only, see [tools.md](tools.md#arr-stack).
 - **Databases:** an app's `<app>-pg` pods accept traffic only from the app itself and from `cnpg-system`, see [database.md](database.md#access).
 - **Apps:** also have egress rules, because public apps are the most likely to be compromised. They can reach DNS, their own pods, their Postgres on 5432 and the internet, but not the LAN, the node (kubelet, API server) or other namespaces. Only the database reaches the API server, which CloudNativePG needs.
 - **Infra:** each namespace allows only what it needs. A namespace that only makes outbound connections or holds no pods allows nothing in. The API server runs on the host network, so the operators' webhook ports are open to anywhere.
