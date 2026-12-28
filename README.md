@@ -31,9 +31,7 @@ scripts/                 helper scripts, on PATH through flake.nix
 tools/<tool>/            private tools
 ```
 
-Each own app in `apps/` is a `values.yaml` for the shared `charts/app` Helm chart, plus `sealed-secret.yaml` if needed. Apps pin a chart version, published to GHCR when a `vX.Y.Z` tag matching `charts/app/Chart.yaml` is pushed.
-
-Each private tool in `tools/` has its own Application: a plain directory of manifests, or a `values.yaml` for an upstream chart where one exists.
+Own apps are a `values.yaml` for `charts/app`, published to GHCR when a `vX.Y.Z` tag matching `charts/app/Chart.yaml` is pushed. Tools are plain manifests, or a `values.yaml` for an upstream chart where one exists.
 
 ## Services
 
@@ -51,18 +49,18 @@ Each private tool in `tools/` has its own Application: a plain directory of mani
 - [changedetection.io](https://changedetection.io) - watches web pages for changes, e.g. new shows and ticket sales
 - [ConvertX](https://github.com/C4illin/ConvertX) - file converter
 - [Gatus](https://gatus.io) - status page and health checks
-- oilfuel-analysis - Student's project
+- oilfuel-analysis - student project
+- [Samba](https://www.samba.org) - network file share
 - [Stirling PDF](https://www.stirling.com) - PDF tools
 - [Syncthing](https://syncthing.net) - file sync
-- [Samba](https://www.samba.org) - network file share
-- [Umami](https://umami.is) - web analytics for the public apps, the tracker itself public
-- [Zipline](https://zipline.diced.sh) - file sharing and short links, the links themselves public
+- [Umami](https://umami.is) - web analytics for the public apps
+- [Zipline](https://zipline.diced.sh) - file sharing and short links
 
-Tool details and where their data lives: [.docs/tools.md](.docs/tools.md).
+Private services are VPN-only, except the few paths a tool must serve to the internet, such as share links. Addresses and data: [tools.md](.docs/tools.md).
 
 ## Networking
 
-- **Public:** `*.czubinski.dev` goes through Cloudflare and the `cloudflared` tunnel to Traefik's `public` entrypoint. No ports are opened on the router.
+- **Public:** public hosts go through Cloudflare and the `cloudflared` tunnel to Traefik's `public` entrypoint. No ports are opened on the router.
 - **VPN:** WireGuard via `vpn.czubinski.dev` (DynDNS). Connected devices reach Traefik's private entrypoints on `192.168.0.1`.
 
-Diagrams, firewall, Traefik entrypoints and networking details in: [.docs/network.md](.docs/network.md).
+Firewall, Traefik entrypoints and NetworkPolicies: [network.md](.docs/network.md).

@@ -8,7 +8,7 @@ There are two ways to reach the server. Public traffic goes through Cloudflare a
 
 ## Public traffic
 
-`*.czubinski.dev` is proxied by Cloudflare, which also terminates TLS. The `cloudflared` pod opens an outbound tunnel to Cloudflare, so public requests come back through it into the cluster and reach Traefik's `public` entrypoint.
+Public hosts are proxied by Cloudflare, which also terminates TLS. VPN hosts are DNS-only records for `192.168.0.1`, so a host is either public or VPN, and a tool's public paths get a host of their own. The `cloudflared` pod opens an outbound tunnel to Cloudflare, so public requests come back through it into the cluster and reach Traefik's `public` entrypoint.
 
 ![Public traffic](images/public.png)
 
@@ -44,15 +44,10 @@ The VIP is a LAN address, so `6443` on it is still closed on `enp1s0f0` and open
 
 ## NetworkPolicies
 
-Traffic inside the cluster is closed by default and opened one path at a time. Every app, tool and infra namespace is default-deny for incoming traffic, and each policy allows one source to reach one destination. A compromised pod therefore can't reach its neighbours.
+Traffic inside the cluster is closed by default and opened one path at a time, so a compromised pod can't reach its neighbours. Every namespace denies incoming traffic, and each policy opens one path, named `<from>-to-<to>` (`traefik-to-gatus`, `atlas-to-dns`). `nobody` as the source or target closes that direction completely. Ingress policies live in the target's namespace, egress policies in the source's. App policies come from `charts/app`, the rest from each component's directory.
 
-- **Apps and tools:** accept traffic only from the `traefik` namespace, so nothing is reachable except through Traefik. Gatus is also allowed in, to probe the services. An app with no `port` accepts nothing (`nobody-to-<app>`).
-- **Databases:** an app's `<app>-pg` pods accept traffic only from the app itself and from `cnpg-system`, see [database.md](database.md#access).
-- **Apps:** also have egress rules, because public apps are the most likely to be compromised. They can reach DNS, their own pods, their Postgres on 5432 and the internet, but not the LAN, the node (kubelet, API server) or other namespaces. Only the database reaches the API server, which CloudNativePG needs.
-- **Tools:** egress rules where a tool is public or fetches what it's told. A public tool reaches only DNS and its Postgres. A tool that fetches pages reaches DNS and the internet on 80 and 443.
-- **Infra:** each namespace allows only what it needs. A namespace that only makes outbound connections or holds no pods allows nothing in. The API server runs on the host network, so the operators' webhook ports are open to anywhere.
-
-Policies are named `<from>-to-<to>`, after the direction of the traffic they allow, e.g. `traefik-to-<app>` or `<app>-to-dns`. A policy lives in the namespace it protects, and `nobody-to-<namespace>` is the default-deny. The policies of apps come from `charts/app`, those of tools and infra from their own directories.
+- **Ingress:** a workload accepts only Traefik and the Gatus probes, a database only its own app and its operator ([database.md](database.md#access)), an infra component only what it needs. Webhooks called by the API server are open to anywhere, because it runs on the host network.
+- **Egress:** limited for every pod that is reachable from the internet, fetches what it's told, or needs no network. Such a pod reaches only what it uses (DNS, its database, the internet outside private ranges) or nothing, never the LAN, the node or other namespaces. Only databases reach the API server.
 
 ## Traefik
 

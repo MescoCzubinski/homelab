@@ -1,37 +1,24 @@
 # Tools
 
-Self-hosted tools, each synced by its own Argo CD Application, either as plain manifests or an upstream Helm chart. All are VPN-only and reachable only through Traefik, except the paths a tool must serve to the internet, and their data lives in `hostPath` under `/home/server/`
+Self-hosted tools, each synced by its own Argo CD Application, as plain manifests or an upstream Helm chart where one exists. They're VPN-only behind Traefik on `<tool>.czubinski.dev`. Paths a tool must serve to the internet get their own public host, because a VPN host resolves to `192.168.0.1` for everyone. Data lives in `hostPath` under `/home/server/<tool>/`, and each directory must exist before the first sync, owned on the host by the uid the pod runs as (`type: Directory`, so a missing one stops the pod). A tool that needs a database gets its own Postgres `<tool>-pg` ([database.md](database.md#postgres)).
 
 ![Tools](images/tools.png)
 
 Dashed `svc` boxes are config only: Traefik reads pod IPs from them and connects to pods directly.
 
-## Addresses and data
-
-Pods run non-root, and each data directory must be owned by the pod's uid on the host: `1000:1000`, Gatus `65534:65534`.
-
-- **Basic Memory:** MCP server at `memory.czubinski.dev/mcp`, notes in `/home/server/basic-memory/data`, SQLite index and embedding model in `/home/server/basic-memory/config`
-- **Beszel:** server monitoring at `beszel.czubinski.dev`, data in `/home/server/beszel/hub-data`
-- **changedetection.io:** page change alerts at `changedetection.czubinski.dev`, watches and notification URLs (Discord) set in its UI, data in `/home/server/changedetection/datastore`
-- **ConvertX:** file conversion at `convert.czubinski.dev`, data in `/home/server/convertx/data`
-- **Gatus:** uptime checks and status page at `gatus.czubinski.dev`, data in `/home/server/gatus/data` (SQLite)
-- **Stirling PDF:** PDF tools at `stirling.czubinski.dev`, data in `/home/server/stirling/config`
-- **Syncthing:** file sync at `syncthing.czubinski.dev` and `:22000`, data in `/home/server/syncthing/{config,data}`
-- **Samba:** network share `Shared` at `\\192.168.0.1\Shared` (`:445`), data in `/home/server/samba/Shared`
-- **Umami:** web analytics at `umami.czubinski.dev`, tracker `/app.js` and `/api/send` public, data in its own Postgres `umami-pg` ([database.md](database.md#postgres))
-- **Zipline:** file sharing and short links at `zipline.czubinski.dev`, share links at `share.czubinski.dev`, uploads in `/home/server/zipline/uploads`, metadata in its own Postgres `zipline-pg` ([database.md](database.md#postgres))
+| tool               | address                             | public paths                       | data in `/home/server/<tool>/`            |
+| ------------------ | ----------------------------------- | ---------------------------------- | ----------------------------------------- |
+| Basic Memory       | `basic-memory.czubinski.dev/mcp`    |                                    | `data` (notes), `config` (index, model)   |
+| Beszel             | `beszel.czubinski.dev`              |                                    | `hub-data`                                |
+| changedetection.io | `change-detection.czubinski.dev`    |                                    | `datastore`, watches and alerts in its UI |
+| ConvertX           | `convertx.czubinski.dev`            |                                    | `data`                                    |
+| Gatus              | `gatus.czubinski.dev`               |                                    | `data` (SQLite)                           |
+| Samba              | `\\192.168.0.1\Shared` (`:445`)     |                                    | `Shared`                                  |
+| Stirling PDF       | `stirling.czubinski.dev`            |                                    | `config`                                  |
+| Syncthing          | `syncthing.czubinski.dev`, `:22000` |                                    | `config`, `data`                          |
+| Umami              | `umami.czubinski.dev`               | `stats.czubinski.dev`: tracker     | Postgres                                  |
+| Zipline            | `zipline.czubinski.dev`             | `share.czubinski.dev`: share links | `uploads`, metadata in Postgres           |
 
 ## Images
 
 Docker Hub wherever the project publishes there. Renovate reads release dates only from Docker Hub, so an update from any other registry never passes `minimumReleaseAge` and stays pending in the Dependency Dashboard.
-
-- **Basic Memory:** `ghcr.io/basicmachines-co/basic-memory`
-- **Beszel:** `henrygd/beszel`, agent `henrygd/beszel-agent`
-- **changedetection.io:** `dgtlmoon/changedetection.io`
-- **ConvertX:** `c4illin/convertx`
-- **Gatus:** `twinproduction/gatus`
-- **Samba:** `ghcr.io/servercontainers/samba`
-- **Stirling PDF:** `stirlingtools/stirling-pdf`
-- **Syncthing:** `syncthing/syncthing`
-- **Umami:** `umamisoftware/umami`
-- **Zipline:** `diced/zipline`
