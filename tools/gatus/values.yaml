@@ -38,6 +38,10 @@ extraVolumeMounts:
     hostPathType: Directory
 
 config:
+  maintenance:
+    start: "01:00"
+    duration: 5h
+    timezone: Europe/Warsaw
   storage:
     type: sqlite
     path: /data/data.db
@@ -63,6 +67,7 @@ config:
       interval: 1m
       conditions:
         - "[STATUS] == 200"
+        - "[RESPONSE_TIME] < 1000"
       alerts:
         - type: custom
     - name: Homepage backend
@@ -71,6 +76,7 @@ config:
       interval: 1m
       conditions:
         - "[STATUS] == 200"
+        - "[RESPONSE_TIME] < 1000"
       alerts:
         - type: custom
     - name: Meetly frontend
@@ -79,6 +85,7 @@ config:
       interval: 1m
       conditions:
         - "[STATUS] == 200"
+        - "[RESPONSE_TIME] < 1000"
       alerts:
         - type: custom
     - name: Meetly backend
@@ -87,6 +94,7 @@ config:
       interval: 1m
       conditions:
         - "[STATUS] == 200"
+        - "[RESPONSE_TIME] < 1000"
       alerts:
         - type: custom
     - name: Atlas frontend
@@ -95,6 +103,7 @@ config:
       interval: 1m
       conditions:
         - "[STATUS] == 200"
+        - "[RESPONSE_TIME] < 1000"
       alerts:
         - type: custom
     - name: Atlas backend
@@ -103,6 +112,7 @@ config:
       interval: 1m
       conditions:
         - "[STATUS] == 200"
+        - "[RESPONSE_TIME] < 1000"
       alerts:
         - type: custom
     - name: Traefik
@@ -111,6 +121,25 @@ config:
       interval: 1m
       conditions:
         - "[CONNECTED] == true"
+      alerts:
+        - type: custom
+    - name: TLS certificate
+      group: infra
+      url: "https://gatus.czubinski.dev/"
+      interval: 1h
+      conditions:
+        - "[CERTIFICATE_EXPIRATION] > 168h"
+      alerts:
+        - type: custom
+    - name: VPN DNS
+      group: infra
+      url: "1.1.1.1"
+      interval: 5m
+      dns:
+        query-name: vpn.czubinski.dev
+        query-type: A
+      conditions:
+        - "[DNS_RCODE] == NOERROR"
       alerts:
         - type: custom
     - name: ArgoCD
