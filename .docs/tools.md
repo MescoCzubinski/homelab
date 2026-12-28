@@ -1,6 +1,6 @@
 # Tools
 
-Self-hosted tools, each synced by its own Argo CD Application, either as plain manifests or an upstream Helm chart. All are VPN-only and reachable only through Traefik, except the share links of [Zipline](#zipline), and their data lives in `hostPath` under `/home/server/`
+Self-hosted tools, each synced by its own Argo CD Application, either as plain manifests or an upstream Helm chart. All are VPN-only and reachable only through Traefik, except the paths a tool must serve to the internet, and their data lives in `hostPath` under `/home/server/`
 
 ![Tools](images/tools.png)
 
@@ -18,6 +18,7 @@ Pods run non-root, and each data directory must be owned by the pod's uid on the
 - **Stirling PDF:** PDF tools at `stirling.czubinski.dev`, data in `/home/server/stirling/config`
 - **Syncthing:** file sync at `syncthing.czubinski.dev` and `:22000`, data in `/home/server/syncthing/{config,data}`
 - **Samba:** network share `Shared` at `\\192.168.0.1\Shared` (`:445`), data in `/home/server/samba/Shared`
+- **Umami:** web analytics at `umami.czubinski.dev`, tracker `/app.js` and `/api/send` public, data in its own Postgres `umami-pg` ([database.md](database.md#postgres))
 - **Zipline:** file sharing and short links at `zipline.czubinski.dev`, share links at `share.czubinski.dev`, uploads in `/home/server/zipline/uploads`, metadata in its own Postgres `zipline-pg` ([database.md](database.md#postgres))
 
 ## Images
@@ -32,4 +33,5 @@ Docker Hub wherever the project publishes there. Renovate reads release dates on
 - **Samba:** `ghcr.io/servercontainers/samba`
 - **Stirling PDF:** `stirlingtools/stirling-pdf`
 - **Syncthing:** `syncthing/syncthing`
+- **Umami:** `umamisoftware/umami`
 - **Zipline:** `diced/zipline`

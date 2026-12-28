@@ -56,6 +56,7 @@
 - [x] Oilfuel Analysis
 - [x] Zipline
 - [x] changedetection.io
+- [x] Umami
 - [ ] RustDesk
 - [ ] Sonarr, Radarr, Lidarr
 - [ ] AFFiNE

@@ -1,0 +1,64 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: umami
+  namespace: umami
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.middlewares: default-http-vpn-only@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: umami.czubinski.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: umami
+                port:
+                  number: 3000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: umami-public
+  namespace: umami
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: public
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: umami.czubinski.dev
+      http:
+        paths:
+          - path: /app.js
+            pathType: Exact
+            backend:
+              service:
+                name: umami
+                port:
+                  number: 3000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: umami-public-send
+  namespace: umami
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: public
+    traefik.ingress.kubernetes.io/router.middlewares: default-http-ratelimit@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: umami.czubinski.dev
+      http:
+        paths:
+          - path: /api/send
+            pathType: Exact
+            backend:
+              service:
+                name: umami
+                port:
+                  number: 3000
