@@ -21,7 +21,7 @@ envs:
   - name: SYSTEM_DEFAULTLOCALE
     value: en-GB
   - name: JAVA_CUSTOM_OPTS
-    value: "-Xmx1g -XX:+UseSerialGC -XX:InitialRAMPercentage=0.5 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30"
+    value: "-Xmx1g -XX:InitialRAMPercentage=0.5 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30"
   - name: ENDPOINTS_GROUPSTOREMOVE
     value: LibreOffice
   - name: PROCESSEXECUTOR_SESSIONLIMIT_TESSERACTSESSIONLIMIT
