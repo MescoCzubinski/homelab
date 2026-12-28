@@ -42,7 +42,9 @@
       "customType": "regex",
       "description": "basic-memory is only on GHCR, where Renovate gets no release dates, so minimumReleaseAge never passes. Its GitHub releases (v1.0.0) match the image tags (1.0.0) and have dates",
       "managerFilePatterns": ["/^tools/basic-memory/deployment\\.yaml$/"],
-      "matchStrings": ["image: ghcr\\.io/(?<depName>basicmachines-co/basic-memory):(?<currentValue>\\S+)"],
+      "matchStrings": [
+        "image: ghcr\\.io/(?<depName>basicmachines-co/basic-memory):(?<currentValue>\\S+)"
+      ],
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^v(?<version>.+)$"
     }

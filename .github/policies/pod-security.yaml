@@ -270,7 +270,7 @@ metadata:
   name: traefik
   namespace: traefik
 spec:
-  # hostPorts for 80/443 and the TCP entrypoints.
+  # hostPorts for 443 and the TCP entrypoints.
   policyRefs:
     - name: no-host-ports
       kind: ValidatingPolicy
