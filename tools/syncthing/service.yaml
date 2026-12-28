@@ -4,12 +4,11 @@ metadata:
   name: syncthing
   namespace: syncthing
 spec:
-  type: ClusterIP
   selector:
     app: syncthing
   ports:
-    - name: gui
-      port: 8384
+    - name: http
+      port: 80
       targetPort: 8384
     - name: sync-tcp
       port: 22000

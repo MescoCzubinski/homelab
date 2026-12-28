@@ -7,5 +7,6 @@ spec:
   selector:
     app: change-detection
   ports:
-    - port: 5000
+    - name: http
+      port: 80
       targetPort: 5000

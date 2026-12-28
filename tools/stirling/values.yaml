@@ -8,6 +8,9 @@ image:
 strategy:
   type: Recreate
 
+service:
+  externalPort: 80
+
 envs:
   - name: SECURITY_ENABLELOGIN
     value: "false"

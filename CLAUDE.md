@@ -86,6 +86,8 @@ A new tool comes with all of these:
 
 Names: a tool's namespace, directory, Application, Service and VPN host are its name, with dashes (`change-detection`, `basic-memory.czubinski.dev`). One DNS name can't be both public and VPN (VPN hosts are DNS-only records for `192.168.0.1`), so a tool's public paths get their own proxied host, named by function (`share.czubinski.dev` for Zipline, `stats.czubinski.dev` for the Umami tracker, `argo.czubinski.dev` for the Argo CD webhook).
 
+Ports: every HTTP Service listens on `80` (port name `http`) and targets the image's port, so Ingresses and Gatus checks never name a port. TCP Services keep their protocol port (`445`, `22000`). `charts/app` does the same for app components.
+
 Ingress files are named by protocol: `ingress.yaml` holds every HTTP `Ingress` of a component, whatever the entrypoint (an `IngressRoute` only where an `Ingress` can't express the rule, such as Zipline's anchored `PathRegexp`), `ingress-tcp.yaml` every `IngressRouteTCP`.
 
 A `charts/app` change bumps `Chart.yaml` `version` and must render with the values of every app in `apps/`. Every app's Application pins the same `charts/app` version, so a new version goes into all of them in the same change, not into one app.
