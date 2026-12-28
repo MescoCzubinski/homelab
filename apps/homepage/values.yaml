@@ -10,7 +10,7 @@ components:
     port: 3000
     env:
       - name: API_URL
-        value: http://homepage-backend:8080
+        value: http://homepage-backend
     paths:
       - /
     probe:
