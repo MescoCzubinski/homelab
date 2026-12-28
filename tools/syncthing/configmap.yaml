@@ -39,6 +39,10 @@ data:
             <listenAddress>tcp://0.0.0.0:22000</listenAddress>
             <globalAnnounceEnabled>false</globalAnnounceEnabled>
             <relaysEnabled>false</relaysEnabled>
+            <localAnnounceEnabled>false</localAnnounceEnabled>
+            <natEnabled>false</natEnabled>
+            <urAccepted>-1</urAccepted>
+            <crashReportingEnabled>false</crashReportingEnabled>
         </options>
     </configuration>
 kind: ConfigMap
