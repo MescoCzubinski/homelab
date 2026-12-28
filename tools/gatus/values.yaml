@@ -138,7 +138,7 @@ config:
         - type: custom
     - name: changedetection.io
       group: tools
-      url: "http://changedetection.changedetection.svc.cluster.local:5000/"
+      url: "http://change-detection.change-detection.svc.cluster.local:5000/"
       interval: 1m
       conditions:
         - "[STATUS] == 200"

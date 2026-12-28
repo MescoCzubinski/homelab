@@ -1,11 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: changedetection
-  namespace: changedetection
+  name: change-detection
+  namespace: change-detection
 spec:
   selector:
-    app: changedetection
+    app: change-detection
   ports:
     - port: 5000
       targetPort: 5000

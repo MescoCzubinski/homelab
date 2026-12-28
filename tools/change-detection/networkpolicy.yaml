@@ -1,8 +1,8 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: traefik-to-changedetection
-  namespace: changedetection
+  name: traefik-to-change-detection
+  namespace: change-detection
 spec:
   podSelector: {}
   policyTypes:
@@ -16,8 +16,8 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: gatus-to-changedetection
-  namespace: changedetection
+  name: gatus-to-change-detection
+  namespace: change-detection
 spec:
   podSelector: {}
   policyTypes:
@@ -31,8 +31,8 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: changedetection-to-dns
-  namespace: changedetection
+  name: change-detection-to-dns
+  namespace: change-detection
 spec:
   podSelector: {}
   policyTypes:
@@ -54,8 +54,8 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: changedetection-to-internet
-  namespace: changedetection
+  name: change-detection-to-internet
+  namespace: change-detection
 spec:
   podSelector: {}
   policyTypes:

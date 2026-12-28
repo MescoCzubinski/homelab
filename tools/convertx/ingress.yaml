@@ -9,7 +9,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: convert.czubinski.dev
+    - host: convertx.czubinski.dev
       http:
         paths:
           - path: /

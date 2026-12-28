@@ -39,6 +39,7 @@ Consistency: same kind of component, same shape.
 - New tool, like its peers: `networkpolicy.yaml` with `traefik-to-<tool>` and `gatus-to-<tool>`, a check in `tools/gatus/values.yaml`, an Application in `infra/argocd/applications/` with the resources finalizer, prune, selfHeal and `CreateNamespace=true`.
 - Own apps via `charts/app` (`apps/<app>/values.yaml`), the Application pins a published chart version, the same one in every app's Application.
 - Upstream charts over hand-written manifests where possible, values in this repo (`$values`).
+- Names: namespace, directory, Application, Service and VPN host are the tool's name, with dashes. Public paths of a tool get their own proxied host named by function (`share.`, `stats.`), never the VPN host.
 - Reuse existing patterns instead of adding new ones.
 
 ### `charts/app/`

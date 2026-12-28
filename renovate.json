@@ -99,7 +99,7 @@
     {
       "description": "Commit name is the Application, not the image (changedetection.io)",
       "matchPackageNames": ["dgtlmoon/changedetection.io"],
-      "commitMessageTopic": "changedetection"
+      "commitMessageTopic": "change-detection"
     },
     {
       "description": "Stirling: the image is the app version, so it gets the plain name",
