@@ -19,8 +19,8 @@ spec:
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1001
-        runAsGroup: 1001
+        runAsUser: 1000
+        runAsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -47,6 +47,10 @@ spec:
                   key: uri
             - name: DISABLE_TELEMETRY
               value: "1"
+            - name: DISABLE_UPDATES
+              value: "1"
+            - name: CLIENT_IP_HEADER
+              value: cf-connecting-ip
             - name: TRACKER_SCRIPT_NAME
               value: app.js
           ports:
