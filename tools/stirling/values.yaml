@@ -45,7 +45,7 @@ deployment:
     - name: config
       hostPath:
         path: /home/server/stirling/config
-        type: DirectoryOrCreate
+        type: Directory
   extraVolumeMounts:
     - name: tmp
       mountPath: /tmp

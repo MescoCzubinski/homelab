@@ -52,6 +52,6 @@ spec:
         - name: datastore
           hostPath:
             path: /home/server/change-detection/datastore
-            type: DirectoryOrCreate
+            type: Directory
         - name: tmp
           emptyDir: {}
