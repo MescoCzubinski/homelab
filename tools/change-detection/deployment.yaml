@@ -1,8 +1,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: changedetection
-  namespace: changedetection
+  name: change-detection
+  namespace: change-detection
 spec:
   replicas: 1
   strategy:
@@ -10,11 +10,11 @@ spec:
   revisionHistoryLimit: 3
   selector:
     matchLabels:
-      app: changedetection
+      app: change-detection
   template:
     metadata:
       labels:
-        app: changedetection
+        app: change-detection
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -24,7 +24,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: changedetection
+        - name: change-detection
           image: dgtlmoon/changedetection.io:0.71.5
           securityContext:
             allowPrivilegeEscalation: false
@@ -38,9 +38,13 @@ spec:
             - name: HOME
               value: /tmp
             - name: BASE_URL
-              value: https://changedetection.czubinski.dev
+              value: https://change-detection.czubinski.dev
             - name: DISABLE_VERSION_CHECK
               value: "true"
+            - name: FETCH_WORKERS
+              value: "1"
+            - name: MALLOC_ARENA_MAX
+              value: "2"
           ports:
             - containerPort: 5000
           volumeMounts:
@@ -51,7 +55,7 @@ spec:
       volumes:
         - name: datastore
           hostPath:
-            path: /home/server/changedetection/datastore
-            type: DirectoryOrCreate
+            path: /home/server/change-detection/datastore
+            type: Directory
         - name: tmp
           emptyDir: {}

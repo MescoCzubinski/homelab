@@ -14,7 +14,7 @@ spec:
     {{- include "app.selectorLabels" $args | nindent 4 }}
   ports:
     - name: http
-      port: {{ .port }}
+      port: 80
       targetPort: http
 {{- end }}
 {{- end }}

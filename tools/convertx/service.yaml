@@ -7,5 +7,6 @@ spec:
   selector:
     app: convertx
   ports:
-    - port: 3000
+    - name: http
+      port: 80
       targetPort: 3000

@@ -51,4 +51,4 @@ spec:
         - name: shared
           hostPath:
             path: /home/server/samba/Shared
-            type: DirectoryOrCreate
+            type: Directory

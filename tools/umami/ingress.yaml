@@ -18,7 +18,7 @@ spec:
               service:
                 name: umami
                 port:
-                  number: 3000
+                  number: 80
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -30,7 +30,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: umami.czubinski.dev
+    - host: stats.czubinski.dev
       http:
         paths:
           - path: /app.js
@@ -39,7 +39,7 @@ spec:
               service:
                 name: umami
                 port:
-                  number: 3000
+                  number: 80
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -52,7 +52,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: umami.czubinski.dev
+    - host: stats.czubinski.dev
       http:
         paths:
           - path: /api/send
@@ -61,4 +61,4 @@ spec:
               service:
                 name: umami
                 port:
-                  number: 3000
+                  number: 80

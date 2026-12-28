@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: changedetection
+  name: change-detection
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -10,10 +10,10 @@ spec:
   source:
     repoURL: git@github.com:MescoCzubinski/homelab.git
     targetRevision: main
-    path: tools/changedetection
+    path: tools/change-detection
   destination:
     server: https://kubernetes.default.svc
-    namespace: changedetection
+    namespace: change-detection
   syncPolicy:
     automated:
       prune: true

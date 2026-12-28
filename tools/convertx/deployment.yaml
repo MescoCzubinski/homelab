@@ -56,6 +56,6 @@ spec:
         - name: data
           hostPath:
             path: /home/server/convertx/data
-            type: DirectoryOrCreate
+            type: Directory
         - name: tmp
           emptyDir: {}

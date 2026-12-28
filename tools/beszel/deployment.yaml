@@ -32,6 +32,9 @@ spec:
             capabilities:
               drop:
                 - ALL
+          env:
+            - name: GOMEMLIMIT
+              value: 64MiB
           ports:
             - containerPort: 8090
           volumeMounts:
@@ -43,6 +46,6 @@ spec:
         - name: data
           hostPath:
             path: /home/server/beszel/hub-data
-            type: DirectoryOrCreate
+            type: Directory
         - name: tmp
           emptyDir: {}

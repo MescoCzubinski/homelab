@@ -18,7 +18,7 @@ spec:
               service:
                 name: zipline
                 port:
-                  number: 3000
+                  number: 80
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -39,56 +39,56 @@ spec:
               service:
                 name: zipline
                 port:
-                  number: 3000
+                  number: 80
           - path: /r/
             pathType: Prefix
             backend:
               service:
                 name: zipline
                 port:
-                  number: 3000
+                  number: 80
           - path: /raw/
             pathType: Prefix
             backend:
               service:
                 name: zipline
                 port:
-                  number: 3000
+                  number: 80
           - path: /go/
             pathType: Prefix
             backend:
               service:
                 name: zipline
                 port:
-                  number: 3000
+                  number: 80
           - path: /view/
             pathType: Prefix
             backend:
               service:
                 name: zipline
                 port:
-                  number: 3000
+                  number: 80
           - path: /assets/
             pathType: Prefix
             backend:
               service:
                 name: zipline
                 port:
-                  number: 3000
+                  number: 80
           - path: /api/server/public
             pathType: Exact
             backend:
               service:
                 name: zipline
                 port:
-                  number: 3000
+                  number: 80
           - path: /api/server/themes
             pathType: Exact
             backend:
               service:
                 name: zipline
                 port:
-                  number: 3000
+                  number: 80
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -106,4 +106,4 @@ spec:
           namespace: default
       services:
         - name: zipline
-          port: 3000
+          port: 80

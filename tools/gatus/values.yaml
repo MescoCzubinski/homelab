@@ -24,6 +24,7 @@ securityContext:
     type: RuntimeDefault
 
 env:
+  GOMEMLIMIT: 64MiB
   DISCORD_WEBHOOK_URL:
     valueFrom:
       secretKeyRef:
@@ -37,6 +38,10 @@ extraVolumeMounts:
     hostPathType: Directory
 
 config:
+  maintenance:
+    start: "01:00"
+    duration: 5h
+    timezone: Europe/Warsaw
   storage:
     type: sqlite
     path: /data/data.db
@@ -62,6 +67,7 @@ config:
       interval: 1m
       conditions:
         - "[STATUS] == 200"
+        - "[RESPONSE_TIME] < 1000"
       alerts:
         - type: custom
     - name: Homepage backend
@@ -70,6 +76,7 @@ config:
       interval: 1m
       conditions:
         - "[STATUS] == 200"
+        - "[RESPONSE_TIME] < 1000"
       alerts:
         - type: custom
     - name: Meetly frontend
@@ -78,6 +85,7 @@ config:
       interval: 1m
       conditions:
         - "[STATUS] == 200"
+        - "[RESPONSE_TIME] < 1000"
       alerts:
         - type: custom
     - name: Meetly backend
@@ -86,6 +94,7 @@ config:
       interval: 1m
       conditions:
         - "[STATUS] == 200"
+        - "[RESPONSE_TIME] < 1000"
       alerts:
         - type: custom
     - name: Atlas frontend
@@ -94,6 +103,7 @@ config:
       interval: 1m
       conditions:
         - "[STATUS] == 200"
+        - "[RESPONSE_TIME] < 1000"
       alerts:
         - type: custom
     - name: Atlas backend
@@ -102,6 +112,7 @@ config:
       interval: 1m
       conditions:
         - "[STATUS] == 200"
+        - "[RESPONSE_TIME] < 1000"
       alerts:
         - type: custom
     - name: Traefik
@@ -110,6 +121,25 @@ config:
       interval: 1m
       conditions:
         - "[CONNECTED] == true"
+      alerts:
+        - type: custom
+    - name: TLS certificate
+      group: infra
+      url: "https://gatus.czubinski.dev/"
+      interval: 1h
+      conditions:
+        - "[CERTIFICATE_EXPIRATION] > 168h"
+      alerts:
+        - type: custom
+    - name: VPN DNS
+      group: infra
+      url: "1.1.1.1"
+      interval: 5m
+      dns:
+        query-name: vpn.czubinski.dev
+        query-type: A
+      conditions:
+        - "[DNS_RCODE] == NOERROR"
       alerts:
         - type: custom
     - name: ArgoCD
@@ -122,7 +152,7 @@ config:
         - type: custom
     - name: Basic Memory
       group: tools
-      url: "tcp://basic-memory.basic-memory.svc.cluster.local:8000"
+      url: "tcp://basic-memory.basic-memory.svc.cluster.local:80"
       interval: 1m
       conditions:
         - "[CONNECTED] == true"
@@ -130,7 +160,7 @@ config:
         - type: custom
     - name: Beszel
       group: tools
-      url: "http://beszel-hub.beszel.svc.cluster.local:8090/"
+      url: "http://beszel-hub.beszel.svc.cluster.local/"
       interval: 1m
       conditions:
         - "[STATUS] == 200"
@@ -138,7 +168,7 @@ config:
         - type: custom
     - name: changedetection.io
       group: tools
-      url: "http://changedetection.changedetection.svc.cluster.local:5000/"
+      url: "http://change-detection.change-detection.svc.cluster.local/"
       interval: 1m
       conditions:
         - "[STATUS] == 200"
@@ -146,7 +176,7 @@ config:
         - type: custom
     - name: ConvertX
       group: tools
-      url: "http://convertx.convertx.svc.cluster.local:3000/"
+      url: "http://convertx.convertx.svc.cluster.local/"
       interval: 1m
       conditions:
         - "[STATUS] == 200"
@@ -154,7 +184,7 @@ config:
         - type: custom
     - name: Stirling PDF
       group: tools
-      url: "http://stirling.stirling.svc.cluster.local:8080/"
+      url: "http://stirling.stirling.svc.cluster.local/"
       interval: 1m
       conditions:
         - "[STATUS] == 200"
@@ -162,7 +192,15 @@ config:
         - type: custom
     - name: Syncthing
       group: tools
-      url: "tcp://syncthing.syncthing.svc.cluster.local:8384"
+      url: "http://syncthing.syncthing.svc.cluster.local/rest/noauth/health"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
+    - name: Syncthing sync
+      group: tools
+      url: "tcp://syncthing.syncthing.svc.cluster.local:22000"
       interval: 1m
       conditions:
         - "[CONNECTED] == true"
@@ -178,7 +216,7 @@ config:
         - type: custom
     - name: Zipline
       group: tools
-      url: "http://zipline.zipline.svc.cluster.local:3000/api/healthcheck"
+      url: "http://zipline.zipline.svc.cluster.local/api/healthcheck"
       interval: 1m
       conditions:
         - "[STATUS] == 200"
@@ -186,17 +224,9 @@ config:
         - type: custom
     - name: Umami
       group: tools
-      url: "http://umami.umami.svc.cluster.local:3000/api/heartbeat"
+      url: "http://umami.umami.svc.cluster.local/api/heartbeat"
       interval: 1m
       conditions:
         - "[STATUS] == 200"
-      alerts:
-        - type: custom
-    - name: Syncthing sync
-      group: tools
-      url: "tcp://syncthing.syncthing.svc.cluster.local:22000"
-      interval: 1m
-      conditions:
-        - "[CONNECTED] == true"
       alerts:
         - type: custom

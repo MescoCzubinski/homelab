@@ -51,13 +51,13 @@ lake.sh <app> < query.sql
 | `tools/` | upstream chart + `values.yaml` where one exists, else plain manifests             | VPN only, except paths that must be public                  | `warn`/`audit: restricted`           |
 | `infra/` | upstream chart or plain manifests                                                 | n/a                                                         | `warn`/`audit: baseline`             |
 
-The labels are set through the Application's `managedNamespaceMetadata`. Tools keep data in `hostPath` under `/home/server/<tool>/`, use `strategy: Recreate` and `revisionHistoryLimit: 3`.
+The labels are set through the Application's `managedNamespaceMetadata`. Tools keep data in `hostPath` under `/home/server/<tool>/` with `type: Directory`, created by hand and owned by the pod's uid (kubelet would create a missing one as root, which a non-root pod can't write, and an empty one hides lost data), use `strategy: Recreate` and `revisionHistoryLimit: 3`.
 
 **`charts/app`.** A list of `components`, each rendered as a Deployment, plus a Service when it has a `port`. A top-level `image` is the default for every component and job, `command` overrides the image's entrypoint. `jobs` render as Argo `Sync` hook Jobs (migrations), wave `1`, and then the Deployments move to wave `2`. The Ingress routes each component's `paths` on `host` (default `<release>.czubinski.dev`). `access` (`public`/`vpn`/`github`) picks the Traefik entrypoint and middleware. `values.schema.json` has `additionalProperties: false`, so a new value needs a schema entry. `secretEnv` maps `ENV: secret` or `ENV: secret/key`. The root fs is read-only: `/tmp` is an `emptyDir`, and `writablePaths` adds one `emptyDir` per path. The chart also ships the app's NetworkPolicies (`nobody-to-<app>` instead of `traefik-to-<app>` when no component has a `port`), so app policies are changed here, not in `apps/`.
 
 **Traffic.** Public: Cloudflare → `cloudflared` → Traefik entrypoint `public`. Private: WireGuard → Traefik `websecure` (HTTP, middleware `default-http-vpn-only@kubernetescrd`) or a TCP entrypoint from `infra/traefik/values.yaml` (`IngressRouteTCP` with middleware `tcp-vpn-only` from namespace `default`). A `public` route that accepts writes or logins gets a middleware: `http-gh-only` (GitHub IP ranges only) or `http-ratelimit` (per `CF-Connecting-IP`). Details: `.docs/network.md`.
 
-**NetworkPolicies.** Every namespace is default-deny, plus one policy per allowed path, named `<source>-to-<target>` (`traefik-to-gatus`, `atlas-to-dns`, `nobody-to-<ns>` is the deny). Ingress policies live in the target's namespace, egress policies in the source's. Apps also get egress limits: DNS, their own pods, their Postgres on 5432 and the internet, but not RFC1918 ranges.
+**NetworkPolicies.** Every namespace is default-deny, plus one policy per allowed path, named `<source>-to-<target>` (`traefik-to-gatus`, `atlas-to-dns`, `nobody-to-<ns>` is the deny). Ingress policies live in the target's namespace, egress policies in the source's. Apps also get egress limits: DNS, their own pods, their Postgres on 5432 and the internet, but not RFC1918 ranges. Tools get them when they're public, fetch what they're told, or need no network (`<tool>-to-nobody`, no egress at all).
 
 **Updates.** Two separate paths, which must not overlap:
 
@@ -83,6 +83,10 @@ A new tool comes with all of these:
 - a check in `tools/gatus/values.yaml`
 - Renovate coverage (an image under `tools/` is picked up automatically, a chart in its Application too)
 - the docs listed under [Docs](#docs)
+
+Names: a tool's namespace, directory, Application, Service and VPN host are its name, with dashes (`change-detection`, `basic-memory.czubinski.dev`). One DNS name can't be both public and VPN (VPN hosts are DNS-only records for `192.168.0.1`), so a tool's public paths get their own proxied host, named by function (`share.czubinski.dev` for Zipline, `stats.czubinski.dev` for the Umami tracker, `argo.czubinski.dev` for the Argo CD webhook).
+
+Ports: every HTTP Service listens on `80` (port name `http`) and targets the image's port, so Ingresses and Gatus checks never name a port. TCP Services keep their protocol port (`445`, `22000`). `charts/app` does the same for app components.
 
 Ingress files are named by protocol: `ingress.yaml` holds every HTTP `Ingress` of a component, whatever the entrypoint (an `IngressRoute` only where an `Ingress` can't express the rule, such as Zipline's anchored `PathRegexp`), `ingress-tcp.yaml` every `IngressRouteTCP`.
 

@@ -7,5 +7,6 @@ spec:
   selector:
     app: beszel-hub
   ports:
-    - port: 8090
+    - name: http
+      port: 80
       targetPort: 8090
