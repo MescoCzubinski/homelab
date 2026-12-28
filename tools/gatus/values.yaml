@@ -184,6 +184,14 @@ config:
         - "[STATUS] == 200"
       alerts:
         - type: custom
+    - name: Umami
+      group: tools
+      url: "http://umami.umami.svc.cluster.local:3000/api/heartbeat"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
     - name: Syncthing sync
       group: tools
       url: "tcp://syncthing.syncthing.svc.cluster.local:22000"
