@@ -57,7 +57,7 @@ The labels are set through the Application's `managedNamespaceMetadata`. Tools k
 
 **Traffic.** Public: Cloudflare → `cloudflared` → Traefik entrypoint `public`. Private: WireGuard → Traefik `websecure` (HTTP, middleware `default-http-vpn-only@kubernetescrd`) or a TCP entrypoint from `infra/traefik/values.yaml` (`IngressRouteTCP` with middleware `tcp-vpn-only` from namespace `default`). A `public` route that accepts writes or logins gets a middleware: `http-gh-only` (GitHub IP ranges only) or `http-ratelimit` (per `CF-Connecting-IP`). Details: `.docs/network.md`.
 
-**NetworkPolicies.** Every namespace is default-deny, plus one policy per allowed path, named `<source>-to-<target>` (`traefik-to-gatus`, `atlas-to-dns`, `nobody-to-<ns>` is the deny). Ingress policies live in the target's namespace, egress policies in the source's. Apps also get egress limits: DNS, their own pods, their Postgres on 5432 and the internet, but not RFC1918 ranges.
+**NetworkPolicies.** Every namespace is default-deny, plus one policy per allowed path, named `<source>-to-<target>` (`traefik-to-gatus`, `atlas-to-dns`, `nobody-to-<ns>` is the deny). Ingress policies live in the target's namespace, egress policies in the source's. Apps also get egress limits: DNS, their own pods, their Postgres on 5432 and the internet, but not RFC1918 ranges. Tools get them when they're public, fetch what they're told, or need no network (`<tool>-to-nobody`, no egress at all).
 
 **Updates.** Two separate paths, which must not overlap:
 
