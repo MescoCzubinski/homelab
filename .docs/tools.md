@@ -1,6 +1,6 @@
 # Tools
 
-Self-hosted tools, each synced by its own Argo CD Application, either as plain manifests or an upstream Helm chart. All are VPN-only and reachable only through Traefik, except the share links of [Zipline](#zipline), and their data lives in `hostPath` under `/home/server/`
+Self-hosted tools, each synced by its own Argo CD Application, either as plain manifests or an upstream Helm chart. All are VPN-only and reachable only through Traefik, except the paths a tool must serve to the internet, and their data lives in `hostPath` under `/home/server/`
 
 ![Tools](images/tools.png)
 
