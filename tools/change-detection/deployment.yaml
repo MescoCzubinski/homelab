@@ -41,6 +41,10 @@ spec:
               value: https://change-detection.czubinski.dev
             - name: DISABLE_VERSION_CHECK
               value: "true"
+            - name: FETCH_WORKERS
+              value: "1"
+            - name: MALLOC_ARENA_MAX
+              value: "2"
           ports:
             - containerPort: 5000
           volumeMounts:

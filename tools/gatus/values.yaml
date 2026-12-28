@@ -24,6 +24,7 @@ securityContext:
     type: RuntimeDefault
 
 env:
+  GOMEMLIMIT: 64MiB
   DISCORD_WEBHOOK_URL:
     valueFrom:
       secretKeyRef:

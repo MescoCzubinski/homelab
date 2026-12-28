@@ -46,6 +46,8 @@ spec:
               value: Europe/Warsaw
             - name: FASTMCP_CHECK_FOR_UPDATES
               value: "off"
+            - name: MALLOC_ARENA_MAX
+              value: "2"
           ports:
             - containerPort: 8000
           volumeMounts:
