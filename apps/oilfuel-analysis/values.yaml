@@ -9,31 +9,37 @@ jobs:
   - name: oilfuel-analysis-migrate
     runAsUser: 1000
     command:
-      - dbmate
-      - --wait
-      - up
+      - sh
+      - -c
+      - dbmate --wait up && python -m common.migrate_lake
     env:
       - name: DBMATE_MIGRATIONS_DIR
-        value: ./migrations
+        value: ./migrations/db
       - name: DBMATE_NO_DUMP_SCHEMA
         value: "true"
-    postgres: true
+    secretEnv:
+      DB_URL: oilfuel-analysis-pg-app/uri
+      API_KEY_AIS: oilfuel-analysis-ais
+      API_KEY_EIA: oilfuel-analysis-eia
+    lake: true
     resources:
       requests:
-        cpu: 10m
-        memory: 32Mi
-      limits:
-        cpu: 200m
+        cpu: 50m
         memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
 
 components:
   - name: oilfuel-analysis-dagster
     runAsUser: 1000
+    writablePaths:
+      - /app/.tmp
     command:
       - dagster-daemon
       - run
       - -m
-      - services.dagster_server
+      - definitions
     env:
       - name: RUNTIME__DLTHUB_TELEMETRY
         value: "false"
@@ -44,7 +50,8 @@ components:
     secretEnv:
       DB_URL: oilfuel-analysis-pg-app/uri
       DESTINATION__DUCKLAKE__CREDENTIALS__CATALOG: oilfuel-analysis-pg-app/uri
-      EIA_API_KEY: oilfuel-analysis-eia
+      API_KEY_AIS: oilfuel-analysis-ais
+      API_KEY_EIA: oilfuel-analysis-eia
     lake: true
     resources:
       requests:
@@ -62,7 +69,7 @@ components:
       - -p
       - "3000"
       - -m
-      - services.dagster_server
+      - definitions
     port: 3000
     paths:
       - /
@@ -70,28 +77,13 @@ components:
       path: /server_info
     secretEnv:
       DB_URL: oilfuel-analysis-pg-app/uri
+      API_KEY_AIS: oilfuel-analysis-ais
+      API_KEY_EIA: oilfuel-analysis-eia
     postgres: true
     resources:
       requests:
         cpu: 50m
         memory: 384Mi
-      limits:
-        cpu: 500m
-        memory: 1Gi
-  - name: oilfuel-analysis-ais
-    runAsUser: 1000
-    command:
-      - python
-      - -m
-      - services.ais_collector
-    secretEnv:
-      DB_URL: oilfuel-analysis-pg-app/uri
-      AIS_API_KEY: oilfuel-analysis-ais
-    postgres: true
-    resources:
-      requests:
-        cpu: 50m
-        memory: 128Mi
       limits:
         cpu: 500m
         memory: 1Gi
