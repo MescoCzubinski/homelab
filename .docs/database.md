@@ -49,3 +49,10 @@ An app that needs an analytics warehouse gets a DuckLake, with no server: its ca
 - **Image:** the app's own. It has the `ducklake` and `postgres` extensions installed at build time, because DuckDB would download them into the read-only home directory on the first `ATTACH`. It also ships the `duckdb` CLI and `/app/lake.sql`, which attaches the lake read-only through the `PG*` variables, for `scripts/lake.sh`
 - **Storage:** PVs in `infra/lake/` (`lake` Application), `claimRef` `<app>/<app>-lake`, StorageClass `local-lake`, directory owned by uid `1000`, the app's user
 - **Access:** no NetworkPolicies of its own. The catalog goes through `<app>-to-<app>` on `5432`, the files are a volume
+
+## Backups
+
+By hand, to a local directory, nothing scheduled yet:
+
+- **Postgres:** `scripts/backup-psql.sh <app> <directory>`, a `pg_dump` in custom format
+- **DuckLake:** `scripts/backup-lake.sh <app> <directory>`, a tar of the Parquet files. Run it right after the Postgres one, which holds the catalog

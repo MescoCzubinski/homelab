@@ -25,6 +25,13 @@ create-secret.sh <namespace> <name> [key] [value]
 create-secret.sh <namespace> ghcr-pull
 ```
 
+Read secrets with `scripts/get-secret.sh`: it lists a namespace's secrets, with `name` the secret's keys, with `key` it prints the decrypted value. It reads the server, with `local` as the last argument the repo's `sealed-secret.yaml` (also before it's deployed). Decrypting a `local` value reads the controller's private key from the cluster into memory and never writes it to disk. A value is printed only when run from a terminal (`| wl-copy` works). It's for the user: Claude never runs it with a `key`.
+
+```sh
+get-secret.sh <namespace> [name] [key]
+get-secret.sh <namespace> [name] [key] local
+```
+
 Query an app's Postgres with `scripts/psql.sh`: it runs `psql` as `postgres` in the CNPG primary through `kubectl exec`, on the database `<app>`. No secret is read. Leave out `sql` for an interactive shell, or pipe a file.
 
 ```sh
@@ -37,6 +44,13 @@ Query an app's DuckLake with `scripts/lake.sh`. It runs the image's `duckdb` CLI
 ```sh
 lake.sh <app> [sql]
 lake.sh <app> < query.sql
+```
+
+Back up an app to a local directory (it must exist, outside the repo) with `scripts/backup-psql.sh` (`pg_dump` custom format, restored with `pg_restore`) and `scripts/backup-lake.sh` (tar of `/lake`). An app with a lake needs both, Postgres first: it holds the catalog, which must not list files newer than the tar. Don't run DuckLake cleanup or compaction in between. A leftover `.part` file is a failed backup.
+
+```sh
+backup-psql.sh <app> <directory>
+backup-lake.sh <app> <directory>
 ```
 
 ## Architecture
