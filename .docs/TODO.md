@@ -57,7 +57,7 @@
 - [x] Zipline
 - [x] changedetection.io
 - [x] Umami
+- [x] Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent, Jellyfin
 - [ ] RustDesk
-- [ ] Sonarr, Radarr, Lidarr
 - [ ] AFFiNE
 - [ ] Immich
