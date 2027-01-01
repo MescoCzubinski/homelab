@@ -230,3 +230,51 @@ config:
         - "[STATUS] == 200"
       alerts:
         - type: custom
+    - name: Sonarr
+      group: tools
+      url: "http://sonarr.sonarr.svc.cluster.local/ping"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
+    - name: Radarr
+      group: tools
+      url: "http://radarr.radarr.svc.cluster.local/ping"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
+    - name: Lidarr
+      group: tools
+      url: "http://lidarr.lidarr.svc.cluster.local/ping"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
+    - name: Prowlarr
+      group: tools
+      url: "http://prowlarr.prowlarr.svc.cluster.local/ping"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
+    - name: qBittorrent
+      group: tools
+      url: "http://qbittorrent.qbittorrent.svc.cluster.local/"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
+    - name: Jellyfin
+      group: tools
+      url: "http://jellyfin.jellyfin.svc.cluster.local/health"
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+      alerts:
+        - type: custom
