@@ -49,8 +49,14 @@ Own apps are a `values.yaml` for `charts/app`, published to GHCR when a `vX.Y.Z`
 - [changedetection.io](https://changedetection.io) - watches web pages for changes, e.g. new shows and ticket sales
 - [ConvertX](https://github.com/C4illin/ConvertX) - file converter
 - [Gatus](https://gatus.io) - status page and health checks
+- [Jellyfin](https://jellyfin.org) - media server for the downloaded series, films and music
+- [Lidarr](https://lidarr.audio) - finds and downloads music
 - oilfuel-analysis - student project
+- [Prowlarr](https://prowlarr.com) - torrent indexers for Sonarr, Radarr and Lidarr
+- [qBittorrent](https://www.qbittorrent.org) - torrent client
+- [Radarr](https://radarr.video) - finds and downloads films
 - [Samba](https://www.samba.org) - network file share
+- [Sonarr](https://sonarr.tv) - finds and downloads series
 - [Stirling PDF](https://www.stirling.com) - PDF tools
 - [Syncthing](https://syncthing.net) - file sync
 - [Umami](https://umami.is) - web analytics for the public apps

@@ -46,8 +46,8 @@ The VIP is a LAN address, so `6443` on it is still closed on `enp1s0f0` and open
 
 Traffic inside the cluster is closed by default and opened one path at a time, so a compromised pod can't reach its neighbours. Every namespace denies incoming traffic, and each policy opens one path, named `<from>-to-<to>` (`traefik-to-gatus`, `atlas-to-dns`). `nobody` as the source or target closes that direction completely. Ingress policies live in the target's namespace, egress policies in the source's. App policies come from `charts/app`, the rest from each component's directory.
 
-- **Ingress:** a workload accepts only Traefik and the Gatus probes, a database only its own app and its operator ([database.md](database.md#access)), an infra component only what it needs. Webhooks called by the API server are open to anywhere, because it runs on the host network.
-- **Egress:** limited for every pod that is reachable from the internet, fetches what it's told, or needs no network. Such a pod reaches only what it uses (DNS, its database, the internet outside private ranges) or nothing, never the LAN, the node or other namespaces. Only databases reach the API server.
+- **Ingress:** a workload accepts only Traefik, the Gatus probes and the tools it works with, a database only its own app and its operator ([database.md](database.md#access)), an infra component only what it needs. Webhooks called by the API server are open to anywhere, because it runs on the host network.
+- **Egress:** limited for every pod that is reachable from the internet, fetches what it's told, or needs no network. Such a pod reaches only what it uses (DNS, its database, the tools it works with, the internet outside private ranges) or nothing, never the LAN, the node or other namespaces. Only databases reach the API server.
 
 ## Traefik
 

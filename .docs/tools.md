@@ -13,11 +13,19 @@ Dashed `svc` boxes are config only: Traefik reads pod IPs from them and connects
 | changedetection.io | `change-detection.czubinski.dev`    |                                    | `datastore`, watches and alerts in its UI |
 | ConvertX           | `convertx.czubinski.dev`            |                                    | `data`                                    |
 | Gatus              | `gatus.czubinski.dev`               |                                    | `data` (SQLite)                           |
+| Jellyfin           | `jellyfin.czubinski.dev`            |                                    | `config`, `cache`, shared media           |
+| Lidarr             | `lidarr.czubinski.dev`              |                                    | `config`, shared media                    |
+| Prowlarr           | `prowlarr.czubinski.dev`            |                                    | `config`                                  |
+| qBittorrent        | `qbittorrent.czubinski.dev`         |                                    | `config`, shared media                    |
+| Radarr             | `radarr.czubinski.dev`              |                                    | `config`, shared media                    |
 | Samba              | `\\192.168.0.1\Shared` (`:445`)     |                                    | `Shared`                                  |
+| Sonarr             | `sonarr.czubinski.dev`              |                                    | `config`, shared media                    |
 | Stirling PDF       | `stirling.czubinski.dev`            |                                    | `config`                                  |
 | Syncthing          | `syncthing.czubinski.dev`, `:22000` |                                    | `config`, `data`                          |
 | Umami              | `umami.czubinski.dev`               | `stats.czubinski.dev`: tracker     | Postgres                                  |
 | Zipline            | `zipline.czubinski.dev`             | `share.czubinski.dev`: share links | `uploads`, metadata in Postgres           |
+
+Shared media is `/home/server/media`: downloads in `torrents/`, the library in `media/`. Sonarr, Radarr and Lidarr mount all of it, qBittorrent only `torrents/`, Jellyfin only `media/` and read-only.
 
 ## Images
 
